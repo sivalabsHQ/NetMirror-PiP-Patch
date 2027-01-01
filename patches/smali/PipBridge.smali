@@ -14,6 +14,16 @@
 
 
 # virtual methods
+.method public setHasVideo(Z)V
+    .locals 0
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+
+    invoke-static {p1}, Lapp/netmirror/nmv2/PipHelper;->setHasVideo(Z)V
+
+    return-void
+.end method
+
 .method public setPlaying(Z)V
     .locals 0
     .annotation runtime Landroid/webkit/JavascriptInterface;

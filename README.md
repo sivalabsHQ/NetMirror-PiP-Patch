@@ -22,10 +22,13 @@ is **not** modified — the whole feature is done on the native Android side
 
 - **Home press** while a video is playing → the video keeps playing in a small
   floating PiP window (Android 8.0 / API 26 and above).
-- **"PiP" button** — a small semi-transparent button in the top-right corner,
-  **visible only while a video is actually playing** (hidden on the home screen
-  and everywhere else). Tapping it enters PiP immediately; it disappears again
-  when playback stops or the player screen is closed.
+- **PiP inside the gear (⚙) menu** — the app's settings gear opens a React Native
+  modal (`com.facebook.react.views.modal.c`). After the dialog is shown, a round
+  **PiP** button is added to the dialog's content view (`PipHelper.onModalShow`,
+  hooked right after `Dialog.show()` in `c.smali`). It is only added while a
+  video is loaded in the WebView (`sHasVideo` from the JS bridge). Tapping it
+  dismisses the menu and calls `enterPictureInPictureMode()`.
+  The old always-on-screen floating PiP button has been removed.
 - Tap the PiP window → expand / close controls come from Android itself.
 
 ## Requirements
@@ -38,14 +41,14 @@ is **not** modified — the whole feature is done on the native Android side
 
 ```
 patches/
-  smali/PipHelper.smali          helper: PiP entry, button, setPlaying, attachWebView
-  smali/PipHelper$1.smali        click listener for the button
-  smali/PipHelper$2.smali        JS-injection loop (video playing state)
-  smali/PipHelper$3.smali        button visibility runnable
-  smali/PipBridge.smali          JS interface SivaPip.setPlaying(boolean)
+  smali/PipHelper.smali          helper: enterPip, onModalShow, setPlaying/setHasVideo, attachWebView
+  smali/PipHelper$2.smali        JS-injection loop (video playing / has-video state)
+  smali/PipBridge.smali          JS interface SivaPip.setPlaying(boolean) + setHasVideo(boolean)
+  smali/PipMenuClick.smali       click listener: dismiss dialog + enter PiP
   smali/MainActivity.smali       full patched MainActivity
   diff/MainActivity.smali.diff   same change as a unified diff
   diff/webview_m.smali.diff      attachWebView hook in createWebViewInstance
+  diff/modal_c.smali.diff        onModalShow hook after Dialog.show()
   diff/AndroidManifest.xml.diff  manifest PiP flags
 scripts/
   apply_patch.py                 applies all changes to an apktool-decoded folder
@@ -95,6 +98,11 @@ of this repository (`NetMirror_3.1_pip.apk`).
   only PiP support.
 
 ## Changelog
+
+- **v1.5** — PiP button moved into the app's gear (⚙) menu: the React Native
+  modal dialog gets a round PiP button (only while a video is loaded), tapping
+  it closes the menu and enters PiP. The floating on-screen PiP button and its
+  drag support were removed.
 
 - **v1.2** — PiP button now shows only while a video is playing: a JS bridge
   (`SivaPip.setPlaying`) is injected into the react-native-webview WebView and

@@ -43,7 +43,7 @@ def patch_manifest(root):
 def add_smali_files(root):
     dst_dir = os.path.join(root, APP_SMALI)
     os.makedirs(dst_dir, exist_ok=True)
-    for name in ("PipHelper.smali", "PipHelper$1.smali", "PipHelper$2.smali", "PipHelper$3.smali", "PipBridge.smali", "PipTouch.smali"):
+    for name in ("PipHelper.smali", "PipHelper$2.smali", "PipBridge.smali", "PipMenuClick.smali"):
         src = os.path.join(SMALI_SRC, name)
         dst = os.path.join(dst_dir, name)
         shutil.copyfile(src, dst)
@@ -135,6 +135,37 @@ def patch_webview_hook(root):
     print("webview hook: attachWebView() added in createWebViewInstance")
 
 
+
+MODAL_HOST = os.path.join("smali", "com", "facebook", "react", "views", "modal", "c.smali")
+
+
+def patch_modal_hook(root):
+    p = os.path.join(root, MODAL_HOST)
+    s = open(p, encoding="utf-8").read()
+    if "onModalShow" in s:
+        print("modal hook: already patched")
+        return
+    old = """    invoke-virtual {v2}, Landroid/app/Dialog;->show()V
+
+    .line 146
+    .line 147
+    .line 148
+    invoke-direct {p0}, Lcom/facebook/react/views/modal/c;->h()V"""
+    new = """    invoke-virtual {v2}, Landroid/app/Dialog;->show()V
+
+    invoke-static {v2}, Lapp/netmirror/nmv2/PipHelper;->onModalShow(Landroid/app/Dialog;)V
+
+    .line 146
+    .line 147
+    .line 148
+    invoke-direct {p0}, Lcom/facebook/react/views/modal/c;->h()V"""
+    if old not in s:
+        raise SystemExit("modal host: Dialog.show() anchor not found")
+    s = s.replace(old, new, 1)
+    open(p, "w", encoding="utf-8").write(s)
+    print("modal hook: onModalShow() added after Dialog.show()")
+
+
 def main():
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
@@ -145,6 +176,7 @@ def main():
     add_smali_files(root)
     patch_main_activity(root)
     patch_webview_hook(root)
+    patch_modal_hook(root)
     print("done — rebuild with: apktool b", root)
 
 
