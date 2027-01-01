@@ -451,7 +451,7 @@
 
     invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->showLoader()V
 
-    const-string v1, "(function(){try{var v=document.querySelector('video');if(v&&v.currentSrc&&v.currentSrc.length>10){return 'U:'+encodeURIComponent(v.currentSrc)}var s=document.querySelectorAll('video source');for(var i=0;i<s.length;i++){var u=s[i].src||s[i].getAttribute('src')||'';if(u.length>10){return 'U:'+encodeURIComponent(u)}}return 'NONE'}catch(e){return 'ERR'}})()"
+    const-string v1, "(function(){try{var v=document.querySelector('video');var cs=(v&&v.currentSrc)?v.currentSrc:'';if(cs.indexOf('http')==0){return 'U:'+encodeURIComponent(cs)}var best='';try{var rs=performance.getEntriesByType('resource');for(var i=0;i<rs.length;i++){var n=rs[i].name||'';if(n.indexOf('m3u8')>=0){best=n}}}catch(e){}if(best){return 'M:'+encodeURIComponent(best)}var s=document.querySelectorAll('video source');for(var i=0;i<s.length;i++){var u=s[i].src||s[i].getAttribute('src')||'';if(u.indexOf('http')==0){return 'U:'+encodeURIComponent(u)}}return 'NONE'}catch(e){return 'ERR'}})()"
 
     new-instance v2, Lapp/netmirror/nmv2/PipJsResult;
 
@@ -579,6 +579,23 @@
 
     invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->hideLoader()V
 
+    const-string v1, "blob:"
+
+    invoke-virtual {p0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :blob_ok
+
+    const-string v1, "SivaPiP"
+
+    const-string v2, "startDownload: blob url not supported"
+
+    invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+
+    :blob_ok
     sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sActivity:Landroid/app/Activity;
 
     if-nez v0, :cond_0

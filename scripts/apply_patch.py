@@ -43,7 +43,7 @@ def patch_manifest(root):
 def add_smali_files(root):
     dst_dir = os.path.join(root, APP_SMALI)
     os.makedirs(dst_dir, exist_ok=True)
-    for name in ("PipHelper.smali", "PipHelper$2.smali", "PipBridge.smali", "PipMenuClick.smali", "PipDownloadClick.smali", "PipJsResult.smali", "PipHelper$4.smali"):
+    for name in ("PipHelper.smali", "PipHelper$2.smali", "PipBridge.smali", "PipMenuClick.smali", "PipDownloadClick.smali", "PipJsResult.smali", "PipHelper$4.smali", "PipHls.smali"):
         src = os.path.join(SMALI_SRC, name)
         dst = os.path.join(dst_dir, name)
         shutil.copyfile(src, dst)
