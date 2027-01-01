@@ -4,9 +4,9 @@
 
 
 # static fields
-.field private static sButton:Landroid/view/View;
+.field public static sButton:Landroid/view/View;
 
-.field private static sWebView:Landroid/webkit/WebView;
+.field public static sWebView:Landroid/webkit/WebView;
 
 
 # direct methods
