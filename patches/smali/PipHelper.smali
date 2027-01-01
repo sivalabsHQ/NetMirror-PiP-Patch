@@ -19,7 +19,7 @@
 .end method
 
 .method public static addPipButton(Landroid/app/Activity;)V
-    .locals 7
+    .locals 10
 
     new-instance v0, Landroid/widget/TextView;
 
@@ -37,23 +37,35 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setTextSize(F)V
 
-    const v1, 0x99000000
+    new-instance v1, Landroid/graphics/drawable/GradientDrawable;
 
-    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setBackgroundColor(I)V
+    invoke-direct {v1}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
 
-    const/16 v1, 0x18
+    const v2, 0xcc2e2e2e
+
+    invoke-virtual {v1, v2}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
+
+    const/high16 v2, 0x42c80000
+
+    invoke-virtual {v1, v2}, Landroid/graphics/drawable/GradientDrawable;->setCornerRadius(F)V
+
+    const/4 v2, 0x2
+
+    const v3, 0x66ffffff
+
+    invoke-virtual {v1, v2, v3}, Landroid/graphics/drawable/GradientDrawable;->setStroke(II)V
+
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
+
+    const/16 v1, 0x1a
 
     const/16 v2, 0xc
 
-    const/16 v3, 0x18
+    const/16 v3, 0x1a
 
     const/16 v4, 0xc
 
     invoke-virtual {v0, v1, v2, v3, v4}, Landroid/widget/TextView;->setPadding(IIII)V
-
-    const/high16 v1, 0x3f000000
-
-    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setAlpha(F)V
 
     const/16 v1, 0x8
 
@@ -67,19 +79,63 @@
 
     invoke-direct {v1, v2, v3}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
 
-    const v2, 0x800035
+    const-string v2, "nm_pip_prefs"
 
-    iput v2, v1, Landroid/widget/FrameLayout$LayoutParams;->gravity:I
+    const/4 v3, 0x0
 
-    const/4 v2, 0x0
+    invoke-virtual {p0, v2, v3}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
 
-    const/16 v3, 0x96
+    move-result-object v2
 
-    const/16 v4, 0x18
+    const-string v3, "x"
 
-    const/4 v5, 0x0
+    const/4 v4, -0x1
 
-    invoke-virtual {v1, v2, v3, v4, v5}, Landroid/widget/FrameLayout$LayoutParams;->setMargins(IIII)V
+    invoke-interface {v2, v3, v4}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
+
+    move-result v3
+
+    const-string v5, "y"
+
+    invoke-interface {v2, v5, v4}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
+
+    move-result v5
+
+    if-ltz v3, :cond_0
+
+    const/16 v6, 0x33
+
+    iput v6, v1, Landroid/widget/FrameLayout$LayoutParams;->gravity:I
+
+    iput v3, v1, Landroid/widget/FrameLayout$LayoutParams;->leftMargin:I
+
+    iput v5, v1, Landroid/widget/FrameLayout$LayoutParams;->topMargin:I
+
+    goto :goto_0
+
+    :cond_0
+    const v6, 0x800035
+
+    iput v6, v1, Landroid/widget/FrameLayout$LayoutParams;->gravity:I
+
+    const/4 v6, 0x0
+
+    const/16 v7, 0x96
+
+    const/16 v8, 0x18
+
+    const/4 v9, 0x0
+
+    invoke-virtual {v1, v6, v7, v8, v9}, Landroid/widget/FrameLayout$LayoutParams;->setMargins(IIII)V
+
+    :goto_0
+    new-instance v2, Lapp/netmirror/nmv2/PipTouch;
+
+    invoke-direct {v2, p0}, Lapp/netmirror/nmv2/PipTouch;-><init>(Landroid/app/Activity;)V
+
+    invoke-virtual {v0, v2}, Landroid/widget/TextView;->setOnTouchListener(Landroid/view/View$OnTouchListener;)V
+
+    invoke-virtual {v0, v2}, Landroid/widget/TextView;->setOnLongClickListener(Landroid/view/View$OnLongClickListener;)V
 
     new-instance v2, Lapp/netmirror/nmv2/PipHelper$1;
 
@@ -165,6 +221,55 @@
     move-result-object v0
 
     invoke-virtual {p0, v0}, Landroid/app/Activity;->enterPictureInPictureMode(Landroid/app/PictureInPictureParams;)Z
+
+    return-void
+.end method
+
+.method public static savePos(Landroid/app/Activity;Landroid/view/View;)V
+    .locals 4
+
+    invoke-virtual {p1}, Landroid/view/View;->getLayoutParams()Landroid/view/ViewGroup$LayoutParams;
+
+    move-result-object v0
+
+    instance-of v1, v0, Landroid/widget/FrameLayout$LayoutParams;
+
+    if-nez v1, :cond_0
+
+    return-void
+
+    :cond_0
+    check-cast v0, Landroid/widget/FrameLayout$LayoutParams;
+
+    const-string v1, "nm_pip_prefs"
+
+    const/4 v2, 0x0
+
+    invoke-virtual {p0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    move-result-object v1
+
+    invoke-interface {v1}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v1
+
+    const-string v2, "x"
+
+    iget v3, v0, Landroid/widget/FrameLayout$LayoutParams;->leftMargin:I
+
+    invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v1
+
+    const-string v2, "y"
+
+    iget v3, v0, Landroid/widget/FrameLayout$LayoutParams;->topMargin:I
+
+    invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v1
+
+    invoke-interface {v1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
     return-void
 .end method
