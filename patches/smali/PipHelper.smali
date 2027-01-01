@@ -23,15 +23,27 @@
 .end method
 
 .method public static addPipButton(Landroid/app/Activity;)V
-    .locals 0
+    .locals 2
 
     sput-object p0, Lapp/netmirror/nmv2/PipHelper;->sActivity:Landroid/app/Activity;
+
+    const-string v0, "SivaPiP"
+
+    const-string v1, "activity stored"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
     return-void
 .end method
 
 .method public static attachWebView(Landroid/webkit/WebView;)V
     .locals 3
+
+    const-string v0, "SivaPiP"
+
+    const-string v1, "attachWebView: JS bridge injected"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
     sput-object p0, Lapp/netmirror/nmv2/PipHelper;->sWebView:Landroid/webkit/WebView;
 
@@ -57,6 +69,12 @@
 .method public static enterPip(Landroid/app/Activity;)V
     .locals 4
 
+    const-string v0, "SivaPiP"
+
+    const-string v1, "enterPip called"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
     if-nez p0, :cond_0
 
     return-void
@@ -68,6 +86,12 @@
 
     if-ge v0, v1, :cond_1
 
+    const-string v0, "SivaPiP"
+
+    const-string v1, "enterPip: API < 26, skip"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
     return-void
 
     :cond_1
@@ -76,6 +100,12 @@
     move-result v0
 
     if-eqz v0, :cond_2
+
+    const-string v0, "SivaPiP"
+
+    const-string v1, "enterPip: already in PiP"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
     return-void
 
@@ -102,15 +132,43 @@
 
     invoke-virtual {p0, v0}, Landroid/app/Activity;->enterPictureInPictureMode(Landroid/app/PictureInPictureParams;)Z
 
+    move-result v1
+
+    const-string v0, "SivaPiP"
+
+    if-eqz v1, :cond_9
+
+    const-string v1, "enterPip: entered PiP"
+
+    goto :goto_9
+
+    :cond_9
+    const-string v1, "enterPip: enterPictureInPictureMode returned false"
+
+    :goto_9
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
     return-void
 .end method
 
 .method public static onModalShow(Landroid/app/Dialog;)V
     .locals 8
 
+    const-string v0, "SivaPiP"
+
+    const-string v1, "onModalShow called"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
     sget-boolean v0, Lapp/netmirror/nmv2/PipHelper;->sHasVideo:Z
 
     if-eqz v0, :cond_end
+
+    const-string v0, "SivaPiP"
+
+    const-string v1, "onModalShow: no video loaded, no PiP button"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
     sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sActivity:Landroid/app/Activity;
 
@@ -202,22 +260,70 @@
 
     invoke-virtual {v1, v2, v3}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
+    const-string v0, "SivaPiP"
+
+    const-string v1, "onModalShow: PiP button added to gear menu"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
     :cond_end
     return-void
 .end method
 
 .method public static setHasVideo(Z)V
-    .locals 0
+    .locals 2
+
+    sget-boolean v0, Lapp/netmirror/nmv2/PipHelper;->sHasVideo:Z
 
     sput-boolean p0, Lapp/netmirror/nmv2/PipHelper;->sHasVideo:Z
+
+    if-ne v0, p0, :cond_0
+
+    return-void
+
+    :cond_0
+    const-string v0, "SivaPiP"
+
+    if-eqz p0, :cond_1
+
+    const-string v1, "has video = true"
+
+    goto :goto_0
+
+    :cond_1
+    const-string v1, "has video = false"
+
+    :goto_0
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
     return-void
 .end method
 
 .method public static setPlaying(Z)V
-    .locals 0
+    .locals 2
+
+    sget-boolean v0, Lapp/netmirror/nmv2/PipHelper;->sPlaying:Z
 
     sput-boolean p0, Lapp/netmirror/nmv2/PipHelper;->sPlaying:Z
+
+    if-ne v0, p0, :cond_0
+
+    return-void
+
+    :cond_0
+    const-string v0, "SivaPiP"
+
+    if-eqz p0, :cond_1
+
+    const-string v1, "video playing = true"
+
+    goto :goto_0
+
+    :cond_1
+    const-string v1, "video playing = false"
+
+    :goto_0
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
     return-void
 .end method

@@ -26,7 +26,13 @@
 
 # virtual methods
 .method public onClick(Landroid/view/View;)V
-    .locals 1
+    .locals 2
+
+    const-string v0, "SivaPiP"
+
+    const-string v1, "PiP menu button clicked"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
     iget-object v0, p0, Lapp/netmirror/nmv2/PipMenuClick;->dialog:Landroid/app/Dialog;
 

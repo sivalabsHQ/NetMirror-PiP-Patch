@@ -1,0 +1,19 @@
+--- nm_orig/smali/com/facebook/react/modules/intent/IntentModule.smali	2027-01-01 17:57:22.068406169 +0000
++++ nm_dec/smali/com/facebook/react/modules/intent/IntentModule.smali	2027-01-01 18:44:58.896982093 +0000
+@@ -1130,6 +1130,16 @@
+ .method public openURL(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V
+     .locals 4
+ 
++    const-string v0, "SivaPiP"
++
++    const-string v1, "Linking.openURL: "
++
++    invoke-virtual {v1, p1}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
+     .line 1
+     const-string v0, "promise"
+ 

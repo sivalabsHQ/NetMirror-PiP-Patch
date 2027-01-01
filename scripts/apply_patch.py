@@ -166,6 +166,47 @@ def patch_modal_hook(root):
     print("modal hook: onModalShow() added after Dialog.show()")
 
 
+
+INTENT_MODULE = os.path.join("smali", "com", "facebook", "react", "modules", "intent", "IntentModule.smali")
+
+
+def patch_openurl_log(root):
+    p = os.path.join(root, INTENT_MODULE)
+    s = open(p, encoding="utf-8").read()
+    if "SivaPiP" in s:
+        print("openURL log: already patched")
+        return
+    old = (
+        ".method public openURL(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V\n"
+        "    .locals 4\n"
+        "\n"
+        "    .line 1\n"
+        '    const-string v0, "promise"\n'
+    )
+    new = (
+        ".method public openURL(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V\n"
+        "    .locals 4\n"
+        "\n"
+        '    const-string v0, "SivaPiP"\n'
+        "\n"
+        '    const-string v1, "Linking.openURL: "\n'
+        "\n"
+        "    invoke-virtual {v1, p1}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;\n"
+        "\n"
+        "    move-result-object v1\n"
+        "\n"
+        "    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I\n"
+        "\n"
+        "    .line 1\n"
+        '    const-string v0, "promise"\n'
+    )
+    if old not in s:
+        raise SystemExit("IntentModule: openURL anchor not found")
+    s = s.replace(old, new, 1)
+    open(p, "w", encoding="utf-8").write(s)
+    print("openURL log: Linking.openURL URL logged as SivaPiP")
+
+
 def main():
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
@@ -177,6 +218,7 @@ def main():
     patch_main_activity(root)
     patch_webview_hook(root)
     patch_modal_hook(root)
+    patch_openurl_log(root)
     print("done — rebuild with: apktool b", root)
 
 

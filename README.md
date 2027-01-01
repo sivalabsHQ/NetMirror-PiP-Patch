@@ -97,7 +97,26 @@ of this repository (`NetMirror_3.1_pip.apk`).
 - No signature check / integrity check was added or bypassed by this patch —
   only PiP support.
 
+## Logs
+
+All PiP-related logs use the logcat tag **SivaPiP** (`android.util.Log.i`):
+
+- `activity stored`, `attachWebView: JS bridge injected`
+- `video playing = true/false`, `has video = true/false` (only on change)
+- `onModalShow called`, `onModalShow: PiP button added to gear menu` / `no video loaded, no PiP button`
+- `PiP menu button clicked`
+- `enterPip called`, `enterPip: entered PiP` / `enterPip: enterPictureInPictureMode returned false` / `already in PiP` / `API < 26, skip`
+- `Linking.openURL: <url>` — every URL the app opens with Linking.openURL (e.g. the
+  download link from the Download button) is logged here too.
+
+```
+adb logcat -s SivaPiP
+```
+
 ## Changelog
+
+- **v1.6** — `Log.i` logging (tag `SivaPiP`) added across the PiP patch, plus the
+  `Linking.openURL` URL (download link) log in `IntentModule.openURL`.
 
 - **v1.5** — PiP button moved into the app's gear (⚙) menu: the React Native
   modal dialog gets a round PiP button (only while a video is loaded), tapping
