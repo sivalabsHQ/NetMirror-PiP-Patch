@@ -141,6 +141,19 @@
 
     invoke-static {v0, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
+    const-string v2, "http"
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v2
+
+    if-eqz v2, :call_dl
+
+    invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->clickPageDownload()V
+
+    return-void
+
+    :call_dl
     invoke-static {v1}, Lapp/netmirror/nmv2/PipHelper;->startDownload(Ljava/lang/String;)V
 
     return-void

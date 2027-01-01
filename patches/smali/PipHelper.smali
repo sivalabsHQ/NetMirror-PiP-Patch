@@ -579,7 +579,7 @@
 
     invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->hideLoader()V
 
-    const-string v1, "blob:"
+    const-string v1, "http"
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
@@ -589,7 +589,7 @@
 
     const-string v1, "SivaPiP"
 
-    const-string v2, "startDownload: blob url not supported"
+    const-string v2, "startDownload: unsupported url (not http) - skipped"
 
     invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
@@ -652,6 +652,8 @@
     invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v2
+
+    :try_start
 
     const-string v3, "download"
 
@@ -730,6 +732,32 @@
     move-result-object v0
 
     invoke-virtual {v0}, Landroid/widget/Toast;->show()V
+
+    :try_end
+    .catch Ljava/lang/Throwable; {:try_start .. :try_end} :catch_dl
+
+    return-void
+
+    :catch_dl
+    move-exception v0
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "startDownload error: "
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    const-string v2, "SivaPiP"
+
+    invoke-static {v2, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
     return-void
 .end method
