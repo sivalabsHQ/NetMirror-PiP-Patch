@@ -15,7 +15,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SMALI_SRC = os.path.join(HERE, "..", "patches", "smali")
 
 APP_SMALI = os.path.join("smali", "app", "netmirror", "nmv2")
-WEBVIEW_IMPL = os.path.join("smali", "com", "reactnativecommunity", "webview", "m.smali")
 MANIFEST = "AndroidManifest.xml"
 
 
@@ -99,31 +98,6 @@ def patch_main_activity(root):
     open(p, "w", encoding="utf-8").write(s)
 
 
-def patch_webview_settings(root):
-    p = os.path.join(root, WEBVIEW_IMPL)
-    s = open(p, encoding="utf-8").read()
-    if "setAllowsPictureInPictureMediaPlayback" in s:
-        print("webview: already patched")
-        return
-    old = """    .line 37
-    .line 38
-    .line 39
-    invoke-virtual {v0, v1}, Landroid/webkit/WebSettings;->setDomStorageEnabled(Z)V
-"""
-    new = """    .line 37
-    .line 38
-    .line 39
-    invoke-virtual {v0, v1}, Landroid/webkit/WebSettings;->setDomStorageEnabled(Z)V
-
-    invoke-virtual {v0, v1}, Landroid/webkit/WebSettings;->setAllowsPictureInPictureMediaPlayback(Z)V
-"""
-    if old not in s:
-        raise SystemExit("webview impl: setDomStorageEnabled anchor not found")
-    s = s.replace(old, new, 1)
-    open(p, "w", encoding="utf-8").write(s)
-    print("webview: setAllowsPictureInPictureMediaPlayback(true) added")
-
-
 def main():
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
@@ -133,7 +107,6 @@ def main():
     patch_manifest(root)
     add_smali_files(root)
     patch_main_activity(root)
-    patch_webview_settings(root)
     print("done — rebuild with: apktool b", root)
 
 

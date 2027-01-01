@@ -14,7 +14,6 @@ is **not** modified — the whole feature is done on the native Android side
 | --- | --- |
 | `AndroidManifest.xml` | `MainActivity` gets `android:supportsPictureInPicture="true"`, `android:resizeableActivity="true"` and `smallestScreenSize` added to `android:configChanges` (required so the activity is not recreated when it enters PiP). |
 | `MainActivity.smali` | `onCreate()` adds a small native **"PiP" button** on top of the React Native content view (`PipHelper.addPipButton`). A new `onUserLeaveHint()` override calls `PipHelper.enterPip` so pressing **Home** while watching drops the video into the floating PiP window. |
-| `com/reactnativecommunity/webview/m.smali` | `WebSettings.setAllowsPictureInPictureMediaPlayback(true)` is set while the WebView is created, so the HTML5 video inside the WebView can go into PiP. (The JS prop `allowsPictureInPictureMediaPlayback` is iOS-only in this react-native-webview build, so it has to be forced natively.) |
 | `PipHelper.smali` + `PipHelper$1.smali` (new) | Helper class: builds `PictureInPictureParams` (16:9 aspect ratio) and calls `Activity.enterPictureInPictureMode(...)`; API 26+ guard (`Build.VERSION.SDK_INT >= 26`), and a no-op if the activity is already in PiP. `PipHelper$1` is the button's `View.OnClickListener`. |
 
 ## Behaviour
@@ -39,7 +38,6 @@ patches/
   smali/PipHelper$1.smali        new click listener for the button
   smali/MainActivity.smali       full patched MainActivity
   diff/MainActivity.smali.diff   same change as a unified diff
-  diff/webview_m.smali.diff      WebSettings PiP enable
   diff/AndroidManifest.xml.diff  manifest PiP flags
 scripts/
   apply_patch.py                 applies all changes to an apktool-decoded folder
@@ -75,7 +73,23 @@ of this repository (`NetMirror_3.1_pip.apk`).
 - The JS bundle is Hermes bytecode v96; hbctool only supports up to v76, so
   editing the RN JS (e.g. adding a button inside the in-app player menu) is not
   practical. The native "PiP" button replaces that.
-- The WebView video keeps playing in PiP only while the page's HTML5 `<video>`
-  is playing; if the site's player pauses on blur, PiP shows the paused frame.
+- **Android WebView has no PiP API.** `WebSettings.setAllowsPictureInPictureMediaPlayback`
+  does not exist in `android.webkit.WebSettings` (it is an iOS / WKWebView API —
+  the `allowsPictureInPictureMediaPlayback` prop of react-native-webview is iOS-only
+  and its Android setter is a no-op stub). Calling it throws
+  `java.lang.NoSuchMethodError` at `RNCWebViewManager.createViewInstance`.
+  The first build of this patch did call it and crashed; that call was removed.
+  PiP here is the **activity-level** PiP: the whole MainActivity (the WebView
+  page with the video) is shrunk into the floating window by Android.
+- In PiP the whole app screen (video + the React Native player overlay) is
+  scaled down, since it is the activity that is in PiP, not a native video view.
 - No signature check / integrity check was added or bypassed by this patch —
   only PiP support.
+
+## Changelog
+
+- **v1.1** — removed the `WebSettings.setAllowsPictureInPictureMediaPlayback(true)`
+  call (the method does not exist on Android — `NoSuchMethodError` on WebView
+  creation). PiP now relies on activity-level PiP only: manifest flags,
+  `onUserLeaveHint`, and the native PiP button.
+- **v1.0** — first build (broken: crashed on WebView creation).
