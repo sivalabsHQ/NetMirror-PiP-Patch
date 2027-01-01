@@ -15,13 +15,17 @@ is **not** modified — the whole feature is done on the native Android side
 | `AndroidManifest.xml` | `MainActivity` gets `android:supportsPictureInPicture="true"`, `android:resizeableActivity="true"` and `smallestScreenSize` added to `android:configChanges` (required so the activity is not recreated when it enters PiP). |
 | `MainActivity.smali` | `onCreate()` adds a small native **"PiP" button** on top of the React Native content view (`PipHelper.addPipButton`). A new `onUserLeaveHint()` override calls `PipHelper.enterPip` so pressing **Home** while watching drops the video into the floating PiP window. |
 | `PipHelper.smali` + `PipHelper$1.smali` (new) | Helper class: builds `PictureInPictureParams` (16:9 aspect ratio) and calls `Activity.enterPictureInPictureMode(...)`; API 26+ guard (`Build.VERSION.SDK_INT >= 26`), and a no-op if the activity is already in PiP. `PipHelper$1` is the button's `View.OnClickListener`. |
+| `PipHelper$2.smali`, `PipHelper$3.smali`, `PipBridge.smali` (new) | The PiP button is **hidden by default** and only appears while a video is playing. `PipHelper.attachWebView` (called from `m.e` = `createWebViewInstance`) adds a JS interface `SivaPip` (`PipBridge.setPlaying(boolean)`) and a loop (`PipHelper$2`) that calls `evaluateJavascript` with a small script every 1.5 s. The script hooks `play`/`playing`/`pause`/`ended` events on every `<video>` (main document + same-origin iframes), and calls `SivaPip.setPlaying(true/false)`. `PipHelper$3` sets the button visibility on the UI thread. When the WebView is detached (leaving the player screen), the button is hidden again. |
+| `com/reactnativecommunity/webview/m.smali` | `createWebViewInstance` calls `PipHelper.attachWebView(webView)` right after the RNCWebView is built — this is the only WebView hook; no `WebSettings` call is used (Android WebView has no PiP API, see Notes). |
 
 ## Behaviour
 
 - **Home press** while a video is playing → the video keeps playing in a small
   floating PiP window (Android 8.0 / API 26 and above).
-- **"PiP" button** — a small semi-transparent button in the top-right corner of
-  the screen, always on top of the app. Tapping it enters PiP immediately.
+- **"PiP" button** — a small semi-transparent button in the top-right corner,
+  **visible only while a video is actually playing** (hidden on the home screen
+  and everywhere else). Tapping it enters PiP immediately; it disappears again
+  when playback stops or the player screen is closed.
 - Tap the PiP window → expand / close controls come from Android itself.
 
 ## Requirements
@@ -34,10 +38,14 @@ is **not** modified — the whole feature is done on the native Android side
 
 ```
 patches/
-  smali/PipHelper.smali          new helper class (PiP entry + button)
-  smali/PipHelper$1.smali        new click listener for the button
+  smali/PipHelper.smali          helper: PiP entry, button, setPlaying, attachWebView
+  smali/PipHelper$1.smali        click listener for the button
+  smali/PipHelper$2.smali        JS-injection loop (video playing state)
+  smali/PipHelper$3.smali        button visibility runnable
+  smali/PipBridge.smali          JS interface SivaPip.setPlaying(boolean)
   smali/MainActivity.smali       full patched MainActivity
   diff/MainActivity.smali.diff   same change as a unified diff
+  diff/webview_m.smali.diff      attachWebView hook in createWebViewInstance
   diff/AndroidManifest.xml.diff  manifest PiP flags
 scripts/
   apply_patch.py                 applies all changes to an apktool-decoded folder
@@ -87,6 +95,11 @@ of this repository (`NetMirror_3.1_pip.apk`).
   only PiP support.
 
 ## Changelog
+
+- **v1.2** — PiP button now shows only while a video is playing: a JS bridge
+  (`SivaPip.setPlaying`) is injected into the react-native-webview WebView and
+  reports the `<video>` play/pause state; the button is hidden by default and
+  on leaving the player screen.
 
 - **v1.1** — removed the `WebSettings.setAllowsPictureInPictureMediaPlayback(true)`
   call (the method does not exist on Android — `NoSuchMethodError` on WebView

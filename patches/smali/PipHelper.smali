@@ -3,6 +3,12 @@
 .source "PipHelper.java"
 
 
+# static fields
+.field private static sButton:Landroid/view/View;
+
+.field private static sWebView:Landroid/webkit/WebView;
+
+
 # direct methods
 .method public constructor <init>()V
     .locals 0
@@ -49,6 +55,10 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setAlpha(F)V
 
+    const/16 v1, 0x8
+
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setVisibility(I)V
+
     new-instance v1, Landroid/widget/FrameLayout$LayoutParams;
 
     const/4 v2, -0x2
@@ -63,7 +73,7 @@
 
     const/4 v2, 0x0
 
-    const/16 v3, 0x60
+    const/16 v3, 0x96
 
     const/16 v4, 0x18
 
@@ -77,7 +87,33 @@
 
     invoke-virtual {v0, v2}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
+    sput-object v0, Lapp/netmirror/nmv2/PipHelper;->sButton:Landroid/view/View;
+
     invoke-virtual {p0, v0, v1}, Landroid/app/Activity;->addContentView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    return-void
+.end method
+
+.method public static attachWebView(Landroid/webkit/WebView;)V
+    .locals 3
+
+    sput-object p0, Lapp/netmirror/nmv2/PipHelper;->sWebView:Landroid/webkit/WebView;
+
+    new-instance v0, Lapp/netmirror/nmv2/PipBridge;
+
+    invoke-direct {v0}, Lapp/netmirror/nmv2/PipBridge;-><init>()V
+
+    const-string v1, "SivaPip"
+
+    invoke-virtual {p0, v0, v1}, Landroid/webkit/WebView;->addJavascriptInterface(Ljava/lang/Object;Ljava/lang/String;)V
+
+    new-instance v0, Lapp/netmirror/nmv2/PipHelper$2;
+
+    invoke-direct {v0}, Lapp/netmirror/nmv2/PipHelper$2;-><init>()V
+
+    const-wide/16 v1, 0x5dc
+
+    invoke-virtual {p0, v0, v1, v2}, Landroid/webkit/WebView;->postDelayed(Ljava/lang/Runnable;J)Z
 
     return-void
 .end method
@@ -129,6 +165,25 @@
     move-result-object v0
 
     invoke-virtual {p0, v0}, Landroid/app/Activity;->enterPictureInPictureMode(Landroid/app/PictureInPictureParams;)Z
+
+    return-void
+.end method
+
+.method public static setPlaying(Z)V
+    .locals 2
+
+    sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sButton:Landroid/view/View;
+
+    if-nez v0, :cond_0
+
+    return-void
+
+    :cond_0
+    new-instance v1, Lapp/netmirror/nmv2/PipHelper$3;
+
+    invoke-direct {v1, p0}, Lapp/netmirror/nmv2/PipHelper$3;-><init>(Z)V
+
+    invoke-virtual {v0, v1}, Landroid/view/View;->post(Ljava/lang/Runnable;)Z
 
     return-void
 .end method

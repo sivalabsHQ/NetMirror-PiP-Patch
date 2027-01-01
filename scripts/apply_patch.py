@@ -43,7 +43,7 @@ def patch_manifest(root):
 def add_smali_files(root):
     dst_dir = os.path.join(root, APP_SMALI)
     os.makedirs(dst_dir, exist_ok=True)
-    for name in ("PipHelper.smali", "PipHelper$1.smali"):
+    for name in ("PipHelper.smali", "PipHelper$1.smali", "PipHelper$2.smali", "PipHelper$3.smali", "PipBridge.smali"):
         src = os.path.join(SMALI_SRC, name)
         dst = os.path.join(dst_dir, name)
         shutil.copyfile(src, dst)
@@ -98,6 +98,43 @@ def patch_main_activity(root):
     open(p, "w", encoding="utf-8").write(s)
 
 
+
+WEBVIEW_IMPL = os.path.join("smali", "com", "reactnativecommunity", "webview", "m.smali")
+
+
+def patch_webview_hook(root):
+    p = os.path.join(root, WEBVIEW_IMPL)
+    s = open(p, encoding="utf-8").read()
+    if "attachWebView" in s:
+        print("webview hook: already patched")
+        return
+    old = """    .line 85
+    .line 86
+    invoke-direct {v0, p1, p2}, Lcom/reactnativecommunity/webview/r;-><init>(Landroid/content/Context;Lcom/reactnativecommunity/webview/f;)V
+
+    .line 87
+    .line 88
+    .line 89
+    return-object v0
+.end method"""
+    new = """    .line 85
+    .line 86
+    invoke-direct {v0, p1, p2}, Lcom/reactnativecommunity/webview/r;-><init>(Landroid/content/Context;Lcom/reactnativecommunity/webview/f;)V
+
+    invoke-static {p2}, Lapp/netmirror/nmv2/PipHelper;->attachWebView(Landroid/webkit/WebView;)V
+
+    .line 87
+    .line 88
+    .line 89
+    return-object v0
+.end method"""
+    if old not in s:
+        raise SystemExit("webview impl: createWebViewInstance anchor not found")
+    s = s.replace(old, new, 1)
+    open(p, "w", encoding="utf-8").write(s)
+    print("webview hook: attachWebView() added in createWebViewInstance")
+
+
 def main():
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
@@ -107,6 +144,7 @@ def main():
     patch_manifest(root)
     add_smali_files(root)
     patch_main_activity(root)
+    patch_webview_hook(root)
     print("done — rebuild with: apktool b", root)
 
 
