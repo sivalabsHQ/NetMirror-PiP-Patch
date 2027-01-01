@@ -577,6 +577,11 @@
 .method public static startDownload(Ljava/lang/String;)V
     .locals 9
 
+    if-nez p0, :have_url
+
+    return-void
+
+    :have_url
     invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->hideLoader()V
 
     const-string v1, "http"
@@ -585,7 +590,7 @@
 
     move-result v1
 
-    if-eqz v1, :blob_ok
+    if-nez v1, :blob_ok
 
     const-string v1, "SivaPiP"
 

@@ -18,6 +18,22 @@
 .method public onReceiveValue(Ljava/lang/Object;)V
     .locals 6
 
+    if-nez p1, :got_string
+
+    invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->clickPageDownload()V
+
+    return-void
+
+    :got_string
+    instance-of v0, p1, Ljava/lang/String;
+
+    if-eqz v0, :is_string
+
+    invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->clickPageDownload()V
+
+    return-void
+
+    :is_string
     check-cast p1, Ljava/lang/String;
 
     const-string v0, "SivaPiP"
@@ -147,7 +163,7 @@
 
     move-result v2
 
-    if-eqz v2, :call_dl
+    if-nez v2, :call_dl
 
     invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->clickPageDownload()V
 

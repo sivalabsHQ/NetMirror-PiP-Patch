@@ -172,22 +172,20 @@
 .end method
 
 .method private static toast(Ljava/lang/String;)V
-    .locals 3
+    .locals 2
 
     sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sActivity:Landroid/app/Activity;
 
-    if-nez v0, :cond_0
+    if-eqz v0, :cond_0
 
     return-void
 
     :cond_0
-    const/4 v1, 0x1
+    new-instance v1, Lapp/netmirror/nmv2/PipToast;
 
-    invoke-static {v0, p0, v1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+    invoke-direct {v1, v0, p0}, Lapp/netmirror/nmv2/PipToast;-><init>(Landroid/app/Activity;Ljava/lang/String;)V
 
-    move-result-object v0
-
-    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
+    invoke-virtual {v0, v1}, Landroid/app/Activity;->runOnUiThread(Ljava/lang/Runnable;)V
 
     return-void
 .end method
@@ -246,13 +244,13 @@
 
     if-ge v4, v5, :after1
 
-    aget-object v5, v1, v4
+    aget-object v7, v1, v4
 
-    invoke-virtual {v5}, Ljava/lang/String;->trim()Ljava/lang/String;
+    invoke-virtual {v7}, Ljava/lang/String;->trim()Ljava/lang/String;
 
-    move-result-object v5
+    move-result-object v7
 
-    invoke-virtual {v5}, Ljava/lang/String;->length()I
+    invoke-virtual {v7}, Ljava/lang/String;->length()I
 
     move-result v6
 
@@ -260,7 +258,7 @@
 
     const-string v6, "#"
 
-    invoke-virtual {v5, v6}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+    invoke-virtual {v7, v6}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
     move-result v6
 
@@ -268,13 +266,13 @@
 
     const-string v6, ".m3u8"
 
-    invoke-virtual {v5, v6}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
+    invoke-virtual {v7, v6}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
 
     move-result v6
 
     if-ltz v6, :next1
 
-    move-object v3, v5
+    move-object v3, v7
 
     goto :after1
 
@@ -322,21 +320,21 @@
 
     if-ge v4, v5, :after2
 
-    aget-object v5, v1, v4
+    aget-object v7, v1, v4
 
-    invoke-virtual {v5}, Ljava/lang/String;->trim()Ljava/lang/String;
+    invoke-virtual {v7}, Ljava/lang/String;->trim()Ljava/lang/String;
 
-    move-result-object v5
+    move-result-object v7
 
-    invoke-virtual {v5}, Ljava/lang/String;->length()I
+    invoke-virtual {v7}, Ljava/lang/String;->length()I
 
     move-result v6
 
-    if-nez v6, :next2
+    if-eqz v6, :next2
 
     const-string v6, "#"
 
-    invoke-virtual {v5, v6}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+    invoke-virtual {v7, v6}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
     move-result v6
 
@@ -344,7 +342,7 @@
 
     const-string v6, "EXT-X-KEY"
 
-    invoke-virtual {v5, v6}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
+    invoke-virtual {v7, v6}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
 
     move-result v6
 
@@ -352,30 +350,30 @@
 
     const-string v6, "METHOD=NONE"
 
-    invoke-virtual {v5, v6}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
+    invoke-virtual {v7, v6}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
 
     move-result v6
 
-    if-ltz v6, :next2
+    if-gez v6, :next2
 
     const/4 v3, 0x1
 
     goto :next2
 
     :not_comment
-    new-instance v6, Ljava/net/URL;
+    new-instance v8, Ljava/net/URL;
 
-    invoke-direct {v6, v0}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
+    invoke-direct {v8, v0}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
 
-    new-instance v7, Ljava/net/URL;
+    new-instance v9, Ljava/net/URL;
 
-    invoke-direct {v7, v6, v5}, Ljava/net/URL;-><init>(Ljava/net/URL;Ljava/lang/String;)V
+    invoke-direct {v9, v8, v7}, Ljava/net/URL;-><init>(Ljava/net/URL;Ljava/lang/String;)V
 
-    invoke-virtual {v7}, Ljava/net/URL;->toString()Ljava/lang/String;
+    invoke-virtual {v9}, Ljava/net/URL;->toString()Ljava/lang/String;
 
-    move-result-object v5
+    move-result-object v8
 
-    invoke-virtual {v2, v5}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    invoke-virtual {v2, v8}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
 
     :next2
     add-int/lit8 v4, v4, 0x1
@@ -387,7 +385,7 @@
 
     move-result v4
 
-    if-lez v4, :have_segs
+    if-gtz v4, :have_segs
 
     const-string v5, "hls: no segments"
 
@@ -484,27 +482,27 @@
 
     if-nez v11, :no_log3
 
-    new-instance v11, Ljava/lang/StringBuilder;
+    new-instance v12, Ljava/lang/StringBuilder;
 
-    invoke-direct {v11}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-direct {v12}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v12, "hls: seg "
+    const-string v13, "hls: seg "
 
-    invoke-virtual {v11, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v12, v13}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v11, v10}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v12, v10}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    const-string v12, "/"
+    const-string v13, "/"
 
-    invoke-virtual {v11, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v12, v13}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v11, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v12, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v11}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {v12}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    move-result-object v11
+    move-result-object v12
 
-    invoke-static {v11}, Lapp/netmirror/nmv2/PipHls;->log(Ljava/lang/String;)V
+    invoke-static {v12}, Lapp/netmirror/nmv2/PipHls;->log(Ljava/lang/String;)V
 
     :no_log3
     add-int/lit8 v10, v10, 0x1
@@ -579,7 +577,16 @@
     invoke-static {v1}, Lapp/netmirror/nmv2/PipHls;->toast(Ljava/lang/String;)V
 
     :end
-    invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->hideLoader()V
+    sget-object v1, Lapp/netmirror/nmv2/PipHelper;->sActivity:Landroid/app/Activity;
 
+    if-eqz v1, :skip_hide
+
+    new-instance v0, Lapp/netmirror/nmv2/PipHelper$4;
+
+    invoke-direct {v0}, Lapp/netmirror/nmv2/PipHelper$4;-><init>()V
+
+    invoke-virtual {v1, v0}, Landroid/app/Activity;->runOnUiThread(Ljava/lang/Runnable;)V
+
+    :skip_hide
     return-void
 .end method
