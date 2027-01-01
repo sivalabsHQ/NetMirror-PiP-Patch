@@ -16,7 +16,7 @@
 
 # virtual methods
 .method public onReceiveValue(Ljava/lang/Object;)V
-    .locals 3
+    .locals 6
 
     check-cast p1, Ljava/lang/String;
 
@@ -30,36 +30,65 @@
 
     invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    const-string v1, "clicked"
+    const-string v1, "U:"
 
-    invoke-virtual {p1, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    invoke-virtual {p1, v1}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
 
     move-result v1
 
-    if-eqz v1, :cond_0
+    if-ltz v1, :cond_notfound
 
-    const-string v1, "Download link clicked"
+    add-int/lit8 v1, v1, 0x2
 
-    goto :goto_0
+    invoke-virtual {p1, v1}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v1
+
+    const/16 v2, 0x22
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->lastIndexOf(I)I
+
+    move-result v2
+
+    if-lez v2, :cond_0
+
+    const/4 v3, 0x0
+
+    invoke-virtual {v1, v3, v2}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+
+    move-result-object v1
 
     :cond_0
-    const-string v1, "Download button not found on page"
+    const-string v2, "UTF-8"
 
-    :goto_0
-    sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sActivity:Landroid/app/Activity;
+    invoke-static {v1, v2}, Ljava/net/URLDecoder;->decode(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
-    if-nez v0, :cond_1
+    move-result-object v1
+
+    const-string v0, "SivaPiP"
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "video url: "
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v0, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    invoke-static {v1}, Lapp/netmirror/nmv2/PipHelper;->startDownload(Ljava/lang/String;)V
 
     return-void
 
-    :cond_1
-    const/4 v2, 0x1
-
-    invoke-static {v0, v1, v2}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
-
-    move-result-object v0
-
-    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
+    :cond_notfound
+    invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->clickPageDownload()V
 
     return-void
 .end method

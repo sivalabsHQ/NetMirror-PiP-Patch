@@ -6,6 +6,8 @@
 # static fields
 .field public static sActivity:Landroid/app/Activity;
 
+.field public static sLoader:Landroid/view/View;
+
 .field public static sHasVideo:Z
 
 .field public static sPlaying:Z
@@ -364,6 +366,73 @@
     return v0
 .end method
 
+.method public static clickPageDownload()V
+    .locals 4
+
+    sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sWebView:Landroid/webkit/WebView;
+
+    if-nez v0, :cond_0
+
+    return-void
+
+    :cond_0
+    const-string v1, "SivaPiP"
+
+    const-string v2, "clickPageDownload: searching page for a download control"
+
+    invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    const-string v1, "(function(){try{var els=document.querySelectorAll('a,button,div,span,li,i,svg');for(var i=0;i<els.length;i++){var e=els[i];var t=((e.innerText||e.textContent||'')+'').toLowerCase();var c=((e.className||'')+'').toLowerCase();var h=((e.getAttribute&&e.getAttribute('href'))||'')+'';var a=((e.getAttribute&&(e.getAttribute('aria-label')||e.getAttribute('title')))||'')+'';a=a.toLowerCase();if(t.indexOf('download')>=0||c.indexOf('download')>=0||h.indexOf('download')>=0||a.indexOf('download')>=0){e.click();return 'clicked'}}return 'notfound'}catch(err){return 'err'}})()"
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v0, v1, v2}, Landroid/webkit/WebView;->evaluateJavascript(Ljava/lang/String;Landroid/webkit/ValueCallback;)V
+
+    new-instance v1, Lapp/netmirror/nmv2/PipHelper$4;
+
+    invoke-direct {v1}, Lapp/netmirror/nmv2/PipHelper$4;-><init>()V
+
+    const-wide/16 v2, 0x3a98
+
+    invoke-virtual {v0, v1, v2, v3}, Landroid/webkit/WebView;->postDelayed(Ljava/lang/Runnable;J)Z
+
+    return-void
+.end method
+
+.method public static hideLoader()V
+    .locals 2
+
+    sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sLoader:Landroid/view/View;
+
+    if-nez v0, :cond_0
+
+    return-void
+
+    :cond_0
+    const/4 v1, 0x0
+
+    sput-object v1, Lapp/netmirror/nmv2/PipHelper;->sLoader:Landroid/view/View;
+
+    invoke-virtual {v0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+
+    move-result-object v1
+
+    if-eqz v1, :cond_1
+
+    check-cast v1, Landroid/view/ViewGroup;
+
+    invoke-virtual {v1, v0}, Landroid/view/ViewGroup;->removeView(Landroid/view/View;)V
+
+    :cond_1
+    const-string v0, "SivaPiP"
+
+    const-string v1, "loader hidden"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+.end method
+
 .method public static requestDownload()V
     .locals 4
 
@@ -376,17 +445,73 @@
     :cond_0
     const-string v1, "SivaPiP"
 
-    const-string v2, "requestDownload: searching page for a download control"
+    const-string v2, "requestDownload: reading video currentSrc"
 
     invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    const-string v1, "(function(){try{var els=document.querySelectorAll('a,button,div,span,li,i,svg');for(var i=0;i<els.length;i++){var e=els[i];var t=((e.innerText||e.textContent||'')+'').toLowerCase();var c=((e.className||'')+'').toLowerCase();var h=((e.getAttribute&&e.getAttribute('href'))||'')+'';var a=((e.getAttribute&&(e.getAttribute('aria-label')||e.getAttribute('title')))||'')+'';a=a.toLowerCase();if(t.indexOf('download')>=0||c.indexOf('download')>=0||h.indexOf('download')>=0||a.indexOf('download')>=0){e.click();return 'clicked'}}return 'notfound'}catch(err){return 'err'}})()"
+    invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->showLoader()V
+
+    const-string v1, "(function(){try{var v=document.querySelector('video');if(v&&v.currentSrc&&v.currentSrc.length>10){return 'U:'+encodeURIComponent(v.currentSrc)}var s=document.querySelectorAll('video source');for(var i=0;i<s.length;i++){var u=s[i].src||s[i].getAttribute('src')||'';if(u.length>10){return 'U:'+encodeURIComponent(u)}}return 'NONE'}catch(e){return 'ERR'}})()"
 
     new-instance v2, Lapp/netmirror/nmv2/PipJsResult;
 
     invoke-direct {v2}, Lapp/netmirror/nmv2/PipJsResult;-><init>()V
 
     invoke-virtual {v0, v1, v2}, Landroid/webkit/WebView;->evaluateJavascript(Ljava/lang/String;Landroid/webkit/ValueCallback;)V
+
+    return-void
+.end method
+
+.method public static showLoader()V
+    .locals 5
+
+    sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sActivity:Landroid/app/Activity;
+
+    if-nez v0, :cond_0
+
+    return-void
+
+    :cond_0
+    sget-object v1, Lapp/netmirror/nmv2/PipHelper;->sLoader:Landroid/view/View;
+
+    if-eqz v1, :cond_1
+
+    return-void
+
+    :cond_1
+    new-instance v1, Landroid/widget/ProgressBar;
+
+    invoke-direct {v1, v0}, Landroid/widget/ProgressBar;-><init>(Landroid/content/Context;)V
+
+    new-instance v2, Landroid/widget/FrameLayout$LayoutParams;
+
+    const/4 v3, -0x2
+
+    invoke-direct {v2, v3, v3}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
+
+    const/16 v3, 0x11
+
+    iput v3, v2, Landroid/widget/FrameLayout$LayoutParams;->gravity:I
+
+    sput-object v1, Lapp/netmirror/nmv2/PipHelper;->sLoader:Landroid/view/View;
+
+    invoke-virtual {v0, v1, v2}, Landroid/app/Activity;->addContentView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    const-string v3, "Getting download link..."
+
+    const/4 v4, 0x0
+
+    invoke-static {v0, v3, v4}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
+
+    const-string v0, "SivaPiP"
+
+    const-string v1, "loader shown"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
     return-void
 .end method
@@ -451,6 +576,8 @@
 
 .method public static startDownload(Ljava/lang/String;)V
     .locals 9
+
+    invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->hideLoader()V
 
     sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sActivity:Landroid/app/Activity;
 
