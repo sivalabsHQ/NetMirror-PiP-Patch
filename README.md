@@ -113,7 +113,25 @@ All PiP-related logs use the logcat tag **SivaPiP** (`android.util.Log.i`):
 adb logcat -s SivaPiP
 ```
 
+## Download button (v1.7)
+
+- The gear (⚙) menu now also gets a **Download** button (next to PiP) when a video is loaded.
+- Tapping it injects JS into the WebView to find a download control on the page
+  (`text / class / href / aria-label / title` containing "download") and clicks it.
+  The page then posts `downloadStart=<url>` and the app's own flow fetches the
+  download JSON and calls `Linking.openURL(dlUrl)`.
+- `IntentModule.openURL` is hooked: if the URL looks like media
+  (`.mp4`, `.m3u8`, `.mkv` or contains `download`), the app does **not** open the
+  browser — it enqueues a `DownloadManager` request with destination
+  `Download/NetMirror/<filename>` (`/storage/emulated/0/Download/NetMirror/`),
+  shows a toast and logs `startDownload: enqueue id=...`.
+- If the page has no download control, the JS returns `notfound`, logged as
+  `download js: "notfound"` and a toast "Download button not found on page".
+
 ## Changelog
+
+- **v1.7** — Download button in the gear menu + DownloadManager hook: media URLs
+  opened via `Linking.openURL` are downloaded to `Download/NetMirror/`.
 
 - **v1.6** — `Log.i` logging (tag `SivaPiP`) added across the PiP patch, plus the
   `Linking.openURL` URL (download link) log in `IntentModule.openURL`.

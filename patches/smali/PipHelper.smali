@@ -22,6 +22,78 @@
     return-void
 .end method
 
+.method public static addMenuButton(Landroid/view/ViewGroup;Ljava/lang/String;IILandroid/view/View$OnClickListener;)V
+    .locals 8
+
+    new-instance v0, Landroid/widget/TextView;
+
+    invoke-virtual {p0}, Landroid/view/ViewGroup;->getContext()Landroid/content/Context;
+
+    move-result-object v1
+
+    invoke-direct {v0, v1}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+
+    invoke-virtual {v0, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    const/4 v1, -0x1
+
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setTextColor(I)V
+
+    const/high16 v1, 0x41600000
+
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setTextSize(F)V
+
+    const/16 v1, 0x11
+
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setGravity(I)V
+
+    new-instance v1, Landroid/graphics/drawable/GradientDrawable;
+
+    invoke-direct {v1}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
+
+    const v2, 0xcc4d4d4d
+
+    invoke-virtual {v1, v2}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
+
+    const/high16 v2, 0x42c80000
+
+    invoke-virtual {v1, v2}, Landroid/graphics/drawable/GradientDrawable;->setCornerRadius(F)V
+
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
+
+    const/16 v1, 0x1a
+
+    const/16 v2, 0xc
+
+    const/16 v3, 0x1a
+
+    const/16 v4, 0xc
+
+    invoke-virtual {v0, v1, v2, v3, v4}, Landroid/widget/TextView;->setPadding(IIII)V
+
+    new-instance v1, Landroid/widget/FrameLayout$LayoutParams;
+
+    const/4 v2, -0x2
+
+    const/4 v3, -0x2
+
+    invoke-direct {v1, v2, v3}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
+
+    const/16 v2, 0x33
+
+    iput v2, v1, Landroid/widget/FrameLayout$LayoutParams;->gravity:I
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v1, p2, p3, v2, v2}, Landroid/widget/FrameLayout$LayoutParams;->setMargins(IIII)V
+
+    invoke-virtual {v0, p4}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    invoke-virtual {p0, v0, v1}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    return-void
+.end method
+
 .method public static addPipButton(Landroid/app/Activity;)V
     .locals 2
 
@@ -152,7 +224,7 @@
 .end method
 
 .method public static onModalShow(Landroid/app/Dialog;)V
-    .locals 8
+    .locals 6
 
     const-string v0, "SivaPiP"
 
@@ -162,21 +234,24 @@
 
     sget-boolean v0, Lapp/netmirror/nmv2/PipHelper;->sHasVideo:Z
 
-    if-eqz v0, :cond_end
+    if-nez v0, :cond_0
 
     const-string v0, "SivaPiP"
 
-    const-string v1, "onModalShow: no video loaded, no PiP button"
+    const-string v1, "onModalShow: no video loaded, no buttons"
 
     invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
-
-    sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sActivity:Landroid/app/Activity;
-
-    if-nez v0, :cond_0
 
     return-void
 
     :cond_0
+    sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sActivity:Landroid/app/Activity;
+
+    if-nez v0, :cond_1
+
+    return-void
+
+    :cond_1
     const v1, 0x1020002
 
     invoke-virtual {p0, v1}, Landroid/app/Dialog;->findViewById(I)Landroid/view/View;
@@ -185,88 +260,134 @@
 
     instance-of v2, v1, Landroid/view/ViewGroup;
 
-    if-nez v2, :cond_1
+    if-nez v2, :cond_2
 
     return-void
 
-    :cond_1
-    new-instance v2, Landroid/widget/TextView;
+    :cond_2
+    check-cast v1, Landroid/view/ViewGroup;
 
-    invoke-virtual {p0}, Landroid/app/Dialog;->getContext()Landroid/content/Context;
+    const-string v2, "PiP"
 
-    move-result-object v3
+    new-instance v3, Lapp/netmirror/nmv2/PipMenuClick;
 
-    invoke-direct {v2, v3}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
-
-    const-string v3, "PiP"
-
-    invoke-virtual {v2, v3}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
-
-    const/4 v3, -0x1
-
-    invoke-virtual {v2, v3}, Landroid/widget/TextView;->setTextColor(I)V
-
-    const/high16 v3, 0x41600000
-
-    invoke-virtual {v2, v3}, Landroid/widget/TextView;->setTextSize(F)V
-
-    const/16 v3, 0x11
-
-    invoke-virtual {v2, v3}, Landroid/widget/TextView;->setGravity(I)V
-
-    new-instance v3, Landroid/graphics/drawable/GradientDrawable;
-
-    invoke-direct {v3}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
-
-    const v4, 0xcc4d4d4d
-
-    invoke-virtual {v3, v4}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
-
-    const/4 v4, 0x1
-
-    invoke-virtual {v3, v4}, Landroid/graphics/drawable/GradientDrawable;->setShape(I)V
-
-    invoke-virtual {v2, v3}, Landroid/widget/TextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
-
-    new-instance v3, Landroid/widget/FrameLayout$LayoutParams;
-
-    const/16 v4, 0x84
-
-    const/16 v5, 0x84
-
-    invoke-direct {v3, v4, v5}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
-
-    const/16 v4, 0x33
-
-    iput v4, v3, Landroid/widget/FrameLayout$LayoutParams;->gravity:I
+    invoke-direct {v3, v0, p0}, Lapp/netmirror/nmv2/PipMenuClick;-><init>(Landroid/app/Activity;Landroid/app/Dialog;)V
 
     const/16 v4, 0x28
 
     const/16 v5, 0x28
 
-    const/4 v6, 0x0
+    invoke-static {v1, v2, v4, v5, v3}, Lapp/netmirror/nmv2/PipHelper;->addMenuButton(Landroid/view/ViewGroup;Ljava/lang/String;IILandroid/view/View$OnClickListener;)V
 
-    const/4 v7, 0x0
+    const-string v2, "Download"
 
-    invoke-virtual {v3, v4, v5, v6, v7}, Landroid/widget/FrameLayout$LayoutParams;->setMargins(IIII)V
+    new-instance v3, Lapp/netmirror/nmv2/PipDownloadClick;
 
-    new-instance v4, Lapp/netmirror/nmv2/PipMenuClick;
+    invoke-direct {v3, p0}, Lapp/netmirror/nmv2/PipDownloadClick;-><init>(Landroid/app/Dialog;)V
 
-    invoke-direct {v4, v0, p0}, Lapp/netmirror/nmv2/PipMenuClick;-><init>(Landroid/app/Activity;Landroid/app/Dialog;)V
+    const/16 v4, 0xc4
 
-    invoke-virtual {v2, v4}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    const/16 v5, 0x28
 
-    check-cast v1, Landroid/view/ViewGroup;
-
-    invoke-virtual {v1, v2, v3}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    invoke-static {v1, v2, v4, v5, v3}, Lapp/netmirror/nmv2/PipHelper;->addMenuButton(Landroid/view/ViewGroup;Ljava/lang/String;IILandroid/view/View$OnClickListener;)V
 
     const-string v0, "SivaPiP"
 
-    const-string v1, "onModalShow: PiP button added to gear menu"
+    const-string v1, "onModalShow: PiP + Download buttons added to gear menu"
 
     invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    :cond_end
+    return-void
+.end method
+
+.method public static onOpenUrl(Ljava/lang/String;)Z
+    .locals 3
+
+    if-nez p0, :cond_0
+
+    const/4 v0, 0x0
+
+    return v0
+
+    :cond_0
+    invoke-virtual {p0}, Ljava/lang/String;->toLowerCase()Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, ".mp4"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_dl
+
+    const-string v1, ".m3u8"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_dl
+
+    const-string v1, ".mkv"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_dl
+
+    const-string v1, "download"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_dl
+
+    const/4 v0, 0x0
+
+    return v0
+
+    :cond_dl
+    const-string v0, "SivaPiP"
+
+    const-string v1, "onOpenUrl: media link -> DownloadManager"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    invoke-static {p0}, Lapp/netmirror/nmv2/PipHelper;->startDownload(Ljava/lang/String;)V
+
+    const/4 v0, 0x1
+
+    return v0
+.end method
+
+.method public static requestDownload()V
+    .locals 4
+
+    sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sWebView:Landroid/webkit/WebView;
+
+    if-nez v0, :cond_0
+
+    return-void
+
+    :cond_0
+    const-string v1, "SivaPiP"
+
+    const-string v2, "requestDownload: searching page for a download control"
+
+    invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    const-string v1, "(function(){try{var els=document.querySelectorAll('a,button,div,span,li,i,svg');for(var i=0;i<els.length;i++){var e=els[i];var t=((e.innerText||e.textContent||'')+'').toLowerCase();var c=((e.className||'')+'').toLowerCase();var h=((e.getAttribute&&e.getAttribute('href'))||'')+'';var a=((e.getAttribute&&(e.getAttribute('aria-label')||e.getAttribute('title')))||'')+'';a=a.toLowerCase();if(t.indexOf('download')>=0||c.indexOf('download')>=0||h.indexOf('download')>=0||a.indexOf('download')>=0){e.click();return 'clicked'}}return 'notfound'}catch(err){return 'err'}})()"
+
+    new-instance v2, Lapp/netmirror/nmv2/PipJsResult;
+
+    invoke-direct {v2}, Lapp/netmirror/nmv2/PipJsResult;-><init>()V
+
+    invoke-virtual {v0, v1, v2}, Landroid/webkit/WebView;->evaluateJavascript(Ljava/lang/String;Landroid/webkit/ValueCallback;)V
+
     return-void
 .end method
 
@@ -324,6 +445,147 @@
 
     :goto_0
     invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+.end method
+
+.method public static startDownload(Ljava/lang/String;)V
+    .locals 9
+
+    sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sActivity:Landroid/app/Activity;
+
+    if-nez v0, :cond_0
+
+    return-void
+
+    :cond_0
+    const/16 v1, 0x2f
+
+    invoke-virtual {p0, v1}, Ljava/lang/String;->lastIndexOf(I)I
+
+    move-result v1
+
+    add-int/lit8 v1, v1, 0x1
+
+    invoke-virtual {p0, v1}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v1
+
+    const/16 v2, 0x3f
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->indexOf(I)I
+
+    move-result v2
+
+    if-ltz v2, :cond_1
+
+    const/4 v3, 0x0
+
+    invoke-virtual {v1, v3, v2}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+
+    move-result-object v1
+
+    :cond_1
+    invoke-virtual {v1}, Ljava/lang/String;->length()I
+
+    move-result v2
+
+    if-nez v2, :cond_2
+
+    const-string v1, "netmirror_video.mp4"
+
+    :cond_2
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "NetMirror/"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    const-string v3, "download"
+
+    invoke-virtual {v0, v3}, Landroid/app/Activity;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+
+    move-result-object v3
+
+    check-cast v3, Landroid/app/DownloadManager;
+
+    new-instance v4, Landroid/app/DownloadManager$Request;
+
+    invoke-static {p0}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+
+    move-result-object v5
+
+    invoke-direct {v4, v5}, Landroid/app/DownloadManager$Request;-><init>(Landroid/net/Uri;)V
+
+    const/4 v5, 0x1
+
+    invoke-virtual {v4, v5}, Landroid/app/DownloadManager$Request;->setNotificationVisibility(I)Landroid/app/DownloadManager$Request;
+
+    const-string v5, "NetMirror"
+
+    invoke-virtual {v4, v5}, Landroid/app/DownloadManager$Request;->setTitle(Ljava/lang/CharSequence;)Landroid/app/DownloadManager$Request;
+
+    const-string v5, "Download"
+
+    invoke-virtual {v4, v5, v2}, Landroid/app/DownloadManager$Request;->setDestinationInExternalPublicDir(Ljava/lang/String;Ljava/lang/String;)Landroid/app/DownloadManager$Request;
+
+    invoke-virtual {v3, v4}, Landroid/app/DownloadManager;->enqueue(Landroid/app/DownloadManager$Request;)J
+
+    move-result-wide v5
+
+    const-string v3, "SivaPiP"
+
+    new-instance v7, Ljava/lang/StringBuilder;
+
+    invoke-direct {v7}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v8, "startDownload: enqueue id="
+
+    invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v7, v5, v6}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+
+    const-string v8, " -> Download/"
+
+    invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v7, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v7}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v7
+
+    invoke-static {v3, v7}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    new-instance v7, Ljava/lang/StringBuilder;
+
+    invoke-direct {v7}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v8, "Downloading to Download/"
+
+    invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v7, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v7}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v7
+
+    const/4 v8, 0x1
+
+    invoke-static {v0, v7, v8}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
 
     return-void
 .end method

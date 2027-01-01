@@ -43,7 +43,7 @@ def patch_manifest(root):
 def add_smali_files(root):
     dst_dir = os.path.join(root, APP_SMALI)
     os.makedirs(dst_dir, exist_ok=True)
-    for name in ("PipHelper.smali", "PipHelper$2.smali", "PipBridge.smali", "PipMenuClick.smali"):
+    for name in ("PipHelper.smali", "PipHelper$2.smali", "PipBridge.smali", "PipMenuClick.smali", "PipDownloadClick.smali", "PipJsResult.smali"):
         src = os.path.join(SMALI_SRC, name)
         dst = os.path.join(dst_dir, name)
         shutil.copyfile(src, dst)
@@ -173,8 +173,8 @@ INTENT_MODULE = os.path.join("smali", "com", "facebook", "react", "modules", "in
 def patch_openurl_log(root):
     p = os.path.join(root, INTENT_MODULE)
     s = open(p, encoding="utf-8").read()
-    if "SivaPiP" in s:
-        print("openURL log: already patched")
+    if "onOpenUrl" in s:
+        print("openURL hook: already patched")
         return
     old = (
         ".method public openURL(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V\n"
@@ -197,6 +197,20 @@ def patch_openurl_log(root):
         "\n"
         "    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I\n"
         "\n"
+        "    invoke-static {p1}, Lapp/netmirror/nmv2/PipHelper;->onOpenUrl(Ljava/lang/String;)Z\n"
+        "\n"
+        "    move-result v0\n"
+        "\n"
+        "    if-eqz v0, :pip_dl_skip\n"
+        "\n"
+        "    const/4 v0, 0x0\n"
+        "\n"
+        "    invoke-interface {p2, v0}, Lcom/facebook/react/bridge/Promise;->resolve(Ljava/lang/Object;)V\n"
+        "\n"
+        "    return-void\n"
+        "\n"
+        "    :pip_dl_skip\n"
+        "\n"
         "    .line 1\n"
         '    const-string v0, "promise"\n'
     )
@@ -204,7 +218,7 @@ def patch_openurl_log(root):
         raise SystemExit("IntentModule: openURL anchor not found")
     s = s.replace(old, new, 1)
     open(p, "w", encoding="utf-8").write(s)
-    print("openURL log: Linking.openURL URL logged as SivaPiP")
+    print("openURL hook: log + onOpenUrl download hook added")
 
 
 def main():
