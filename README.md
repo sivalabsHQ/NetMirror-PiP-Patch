@@ -1,0 +1,81 @@
+# NetMirror PiP Patch
+
+Adds a **picture-in-picture (popup) video window** to the NetMirror 3.1 Android app
+(`app.netmirror.nmv2`, versionName 3.1, versionCode 1).
+
+The app is React Native with a Hermes bytecode bundle and plays video inside a
+WebView (`react-native-webview`). The JS bundle is Hermes bytecode (version 96) and
+is **not** modified — the whole feature is done on the native Android side
+(manifest + smali), so it survives any JS-level change of the app.
+
+## What the patch does
+
+| Part | Change |
+| --- | --- |
+| `AndroidManifest.xml` | `MainActivity` gets `android:supportsPictureInPicture="true"`, `android:resizeableActivity="true"` and `smallestScreenSize` added to `android:configChanges` (required so the activity is not recreated when it enters PiP). |
+| `MainActivity.smali` | `onCreate()` adds a small native **"PiP" button** on top of the React Native content view (`PipHelper.addPipButton`). A new `onUserLeaveHint()` override calls `PipHelper.enterPip` so pressing **Home** while watching drops the video into the floating PiP window. |
+| `com/reactnativecommunity/webview/m.smali` | `WebSettings.setAllowsPictureInPictureMediaPlayback(true)` is set while the WebView is created, so the HTML5 video inside the WebView can go into PiP. (The JS prop `allowsPictureInPictureMediaPlayback` is iOS-only in this react-native-webview build, so it has to be forced natively.) |
+| `PipHelper.smali` + `PipHelper$1.smali` (new) | Helper class: builds `PictureInPictureParams` (16:9 aspect ratio) and calls `Activity.enterPictureInPictureMode(...)`; API 26+ guard (`Build.VERSION.SDK_INT >= 26`), and a no-op if the activity is already in PiP. `PipHelper$1` is the button's `View.OnClickListener`. |
+
+## Behaviour
+
+- **Home press** while a video is playing → the video keeps playing in a small
+  floating PiP window (Android 8.0 / API 26 and above).
+- **"PiP" button** — a small semi-transparent button in the top-right corner of
+  the screen, always on top of the app. Tapping it enters PiP immediately.
+- Tap the PiP window → expand / close controls come from Android itself.
+
+## Requirements
+
+- Android 8.0 (API 26) or newer for PiP.
+- The APK is signed with a **debug key** (uber-apk-signer default), so the
+  original app must be uninstalled before installing this one (app data is lost).
+
+## Files
+
+```
+patches/
+  smali/PipHelper.smali          new helper class (PiP entry + button)
+  smali/PipHelper$1.smali        new click listener for the button
+  smali/MainActivity.smali       full patched MainActivity
+  diff/MainActivity.smali.diff   same change as a unified diff
+  diff/webview_m.smali.diff      WebSettings PiP enable
+  diff/AndroidManifest.xml.diff  manifest PiP flags
+scripts/
+  apply_patch.py                 applies all changes to an apktool-decoded folder
+  build.sh                       decode → apply → build → sign
+```
+
+## Build
+
+Tools: JDK 17 (JRE is enough), `apktool 2.11.1`, `uber-apk-signer 1.3.0`.
+
+```bash
+# 1. decode the original APK
+java -jar apktool.jar d -f -o nm_dec NetMirror_3.1.apk
+
+# 2. apply the patch (manifest + smali)
+python3 scripts/apply_patch.py nm_dec
+
+# 3. rebuild + sign
+java -jar apktool.jar b nm_dec -o NetMirror_3.1_pip.apk
+java -jar uber-apk-signer.jar --apks NetMirror_3.1_pip.apk --out .
+# → NetMirror_3.1_pip-aligned-debugSigned.apk
+```
+
+Or simply run `scripts/build.sh` with the APK path as the argument.
+
+## Signed APK
+
+The ready-to-install signed APK is attached to the GitHub **Releases** page
+of this repository (`NetMirror_3.1_pip.apk`).
+
+## Notes / limits
+
+- The JS bundle is Hermes bytecode v96; hbctool only supports up to v76, so
+  editing the RN JS (e.g. adding a button inside the in-app player menu) is not
+  practical. The native "PiP" button replaces that.
+- The WebView video keeps playing in PiP only while the page's HTML5 `<video>`
+  is playing; if the site's player pauses on blur, PiP shows the paused frame.
+- No signature check / integrity check was added or bypassed by this patch —
+  only PiP support.
