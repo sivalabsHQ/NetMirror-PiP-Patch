@@ -1,6 +1,6 @@
 --- nm_orig/smali/app/netmirror/nmv2/MainActivity.smali	2027-01-01 17:57:21.315772907 +0000
-+++ nm_dec/smali/app/netmirror/nmv2/MainActivity.smali	2027-01-01 17:54:28.378313168 +0000
-@@ -146,9 +146,8 @@
++++ nm_pip/smali/app/netmirror/nmv2/MainActivity.smali	2027-01-02 05:53:03.396767993 +0000
+@@ -146,9 +146,18 @@
      .line 65
      invoke-virtual {p1, v0}, Landroid/view/Window;->setStatusBarColor(I)V
  
@@ -9,13 +9,9 @@
 -    .line 68
 +    invoke-static {p0}, Lapp/netmirror/nmv2/PipHelper;->addPipButton(Landroid/app/Activity;)V
 +
-     return-void
- .end method
- 
-@@ -214,6 +213,16 @@
-     return-void
- .end method
- 
++    return-void
++.end method
++
 +.method public onUserLeaveHint()V
 +    .locals 0
 +
@@ -23,9 +19,6 @@
 +
 +    invoke-static {p0}, Lapp/netmirror/nmv2/PipHelper;->enterPip(Landroid/app/Activity;)V
 +
-+    return-void
-+.end method
-+
- .method protected p0()Ld1/w;
-     .locals 7
+     return-void
+ .end method
  

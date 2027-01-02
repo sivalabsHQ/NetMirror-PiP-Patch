@@ -24,48 +24,6 @@
     return-void
 .end method
 
-.method public startMediaDownload(Ljava/lang/String;)Ljava/lang/String;
-    .locals 1
-    .annotation runtime Landroid/webkit/JavascriptInterface;
-    .end annotation
-
-    invoke-static {p1}, Lapp/netmirror/nmv2/PipHelper;->startMediaDownload(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v0
-
-    return-object v0
-.end method
-
-.method public jobFailed(Ljava/lang/String;)V
-    .locals 0
-    .annotation runtime Landroid/webkit/JavascriptInterface;
-    .end annotation
-
-    invoke-static {p1}, Lapp/netmirror/nmv2/PipHelper;->jobFailed(Ljava/lang/String;)V
-
-    return-void
-.end method
-
-.method public downloadClick()V
-    .locals 0
-    .annotation runtime Landroid/webkit/JavascriptInterface;
-    .end annotation
-
-    invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->onDownloadClick()V
-
-    return-void
-.end method
-
-.method public setSupport(Z)V
-    .locals 0
-    .annotation runtime Landroid/webkit/JavascriptInterface;
-    .end annotation
-
-    invoke-static {p1}, Lapp/netmirror/nmv2/PipHelper;->onSupportShown(Z)V
-
-    return-void
-.end method
-
 .method public setPlaying(Z)V
     .locals 0
     .annotation runtime Landroid/webkit/JavascriptInterface;

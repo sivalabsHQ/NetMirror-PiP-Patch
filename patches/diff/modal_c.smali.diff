@@ -1,5 +1,5 @@
 --- nm_orig/smali/com/facebook/react/views/modal/c.smali	2027-01-01 17:57:22.372521275 +0000
-+++ nm_dec/smali/com/facebook/react/views/modal/c.smali	2027-01-01 18:33:54.787967723 +0000
++++ nm_pip/smali/com/facebook/react/views/modal/c.smali	2027-01-02 05:53:55.151948301 +0000
 @@ -1373,6 +1373,8 @@
      .line 145
      invoke-virtual {v2}, Landroid/app/Dialog;->show()V

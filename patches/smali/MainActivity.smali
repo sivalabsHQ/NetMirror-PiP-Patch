@@ -151,6 +151,16 @@
     return-void
 .end method
 
+.method public onUserLeaveHint()V
+    .locals 0
+
+    invoke-super {p0}, Ld1/s;->onUserLeaveHint()V
+
+    invoke-static {p0}, Lapp/netmirror/nmv2/PipHelper;->enterPip(Landroid/app/Activity;)V
+
+    return-void
+.end method
+
 .method public onWindowFocusChanged(Z)V
     .locals 1
 
@@ -210,16 +220,6 @@
     .line 28
     .line 29
     :cond_0
-    return-void
-.end method
-
-.method public onUserLeaveHint()V
-    .locals 0
-
-    invoke-super {p0}, Ld1/s;->onUserLeaveHint()V
-
-    invoke-static {p0}, Lapp/netmirror/nmv2/PipHelper;->enterPip(Landroid/app/Activity;)V
-
     return-void
 .end method
 
