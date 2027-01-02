@@ -29,6 +29,13 @@ the original APK.
 PiP is disabled at every other time: the button is not added when no video is
 playing.
 
+Also fixes a startup crash from `react-native-system-setting`:
+`SystemSetting` registered itself as a lifecycle listener before its
+`volumeBR` field was created, so `onHostResume()` -> `registerVolumeReceiver()`
+threw `NullPointerException` (`SystemSetting$g.a()` on null). `volumeBR` is now
+created before `addLifecycleEventListener()` and both
+`registerVolumeReceiver` / `unregisterVolumeReceiver` null-check it.
+
 ## Files
 
 ```
@@ -37,6 +44,7 @@ patches/smali/PipHelper$2.smali     JS poll runnable (video playing state)
 patches/smali/PipBridge.smali       JS interface SivaPip.setPlaying / setHasVideo
 patches/smali/PipMenuClick.smali    PiP button click: dismiss dialog + enter PiP
 patches/smali/MainActivity.smali    full patched MainActivity
+patches/smali/SystemSetting.smali   NPE fix for the system-setting module
 patches/diff/*.diff                 the same edits as unified diffs
 scripts/apply_patch.py              applies everything to an apktool decode
 ```

@@ -32,6 +32,18 @@ MODAL_HOST = os.path.join("smali", "com", "facebook", "react", "views", "modal",
 
 PIP_FILES = ("PipHelper.smali", "PipHelper$2.smali", "PipBridge.smali", "PipMenuClick.smali")
 
+SYSSET_SMALI = os.path.join("smali", "com", "ninty", "system", "setting", "SystemSetting.smali")
+
+
+def patch_system_setting(root):
+    # NPE fix: SystemSetting.volumeBR was created only at the end of the constructor,
+    # after addLifecycleEventListener() - a constructor failure left a listener with
+    # volumeBR == null and onHostResume() crashed in registerVolumeReceiver().
+    dst = os.path.join(root, SYSSET_SMALI)
+    shutil.copyfile(os.path.join(SMALI_SRC, "SystemSetting.smali"), dst)
+    print("replaced:", SYSSET_SMALI)
+
+
 
 def patch_manifest(root):
     p = os.path.join(root, MANIFEST)
@@ -178,6 +190,7 @@ def main():
     patch_main_activity(root)
     patch_webview_hook(root)
     patch_modal_hook(root)
+    patch_system_setting(root)
     print("done - rebuild with: apktool b", root)
 
 
