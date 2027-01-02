@@ -24,12 +24,24 @@
     return-void
 .end method
 
-.method public startMediaDownload(Ljava/lang/String;)V
+.method public startMediaDownload(Ljava/lang/String;)Ljava/lang/String;
+    .locals 1
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+
+    invoke-static {p1}, Lapp/netmirror/nmv2/PipHelper;->startMediaDownload(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public jobFailed(Ljava/lang/String;)V
     .locals 0
     .annotation runtime Landroid/webkit/JavascriptInterface;
     .end annotation
 
-    invoke-static {p1}, Lapp/netmirror/nmv2/PipHelper;->startMediaDownload(Ljava/lang/String;)V
+    invoke-static {p1}, Lapp/netmirror/nmv2/PipHelper;->jobFailed(Ljava/lang/String;)V
 
     return-void
 .end method

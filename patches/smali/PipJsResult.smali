@@ -107,6 +107,8 @@
 
     sput-boolean v0, Lapp/netmirror/nmv2/PipHelper;->sDownloading:Z
 
+    invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->hideLoader()V
+
     invoke-static {v1}, Lapp/netmirror/nmv2/PipHelper;->startHlsJob(Ljava/lang/String;)V
 
     return-void

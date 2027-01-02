@@ -769,7 +769,7 @@
 .end method
 
 .method public static startHlsJob(Ljava/lang/String;)V
-    .locals 4
+    .locals 5
 
     sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sWebView:Landroid/webkit/WebView;
 
@@ -784,21 +784,46 @@
 
     move-result-object v1
 
-    new-instance v2, Ljava/lang/StringBuilder;
+    invoke-static {}, Landroid/webkit/CookieManager;->getInstance()Landroid/webkit/CookieManager;
 
-    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+    move-result-object v2
 
-    const-string v3, "(function(u){try{u=decodeURIComponent(u);function go(url,d){fetch(url).then(function(r){return r.text()}).then(function(t){var L=t.split(/\r?\n/);var segs=[];var durs=[];var ku='';var ki='';var vv='';for(var i=0;i<L.length;i++){var x=L[i].trim();if(!x)continue;if(x.indexOf('#EXT-X-KEY')===0){var m=x.match(/URI=\"([^\"]+)\"/);if(m){try{ku=new URL(m[1],url).href}catch(e){}}var v=x.match(/IV=0x([0-9A-Fa-f]+)/);if(v){ki=v[1]}}else if(x.indexOf('#EXTINF:')===0){durs.push(parseFloat(x.substring(8)))}else if(x.charAt(0)!=='#'){if(!vv&&x.indexOf('.m3u8')>=0&&d<2){vv=x}else{try{segs.push(new URL(x,url).href)}catch(e){}}}}if(segs.length===0&&vv){go(new URL(vv,url).href,d+1);return}var job={id:'nm_'+Date.now(),title:'NetMirror',videoSegUrls:segs,videoDurations:durs,videoKeyUrl:ku,videoKeyIv:ki,videoKeyMethod:ku?'AES-128':''};SivaPip.startMediaDownload(JSON.stringify(job))}).catch(function(e){})}go(u,0)}catch(e){}})("
+    invoke-virtual {v2, p0}, Landroid/webkit/CookieManager;->getCookie(Ljava/lang/String;)Ljava/lang/String;
 
-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v2
 
-    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    if-eqz v2, :ck_ok
 
-    const-string v1, "')"
+    const-string v2, ""
 
-    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    :ck_ok
+    const-string v3, "UTF-8"
 
-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-static {v2, v3}, Ljava/net/URLEncoder;->encode(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v4, "(function(u,ck){try{u=decodeURIComponent(u.replace(/\\+/g,'%20'));function go(url,d){fetch(url).then(function(r){return r.text()}).then(function(t){var L=t.split(/\\r?\\n/);var segs=[];var durs=[];var ku='';var ki='';var vv='';for(var i=0;i<L.length;i++){var x=L[i].trim();if(!x)continue;if(x.indexOf('#EXT-X-KEY')===0){var m=x.match(/URI=\"([^\"]+)\"/);if(m){try{ku=new URL(m[1],url).href}catch(e){}}var v=x.match(/IV=0x([0-9A-Fa-f]+)/);if(v){ki='0x'+v[1]}}else if(x.indexOf('#EXTINF:')===0){durs.push(parseFloat(x.substring(8)))}else if(x.charAt(0)!=='#'){if(x.indexOf('.m3u8')>=0&&d<2){if(!vv)vv=x}else{try{segs.push(new URL(x,url).href)}catch(e){}}}}if(segs.length===0){if(vv){go(new URL(vv,url).href,d+1);return}SivaPip.jobFailed('no segments');return}var job={id:'nm_'+Date.now(),title:(document.title||'NetMirror'),videoSegUrls:segs,videoDurations:durs,videoKeyUrl:ku,videoKeyIv:ki,videoKeyMethod:ku?'AES-128':'',userAgent:navigator.userAgent,cookies:(ck||document.cookie),referer:location.href};SivaPip.startMediaDownload(JSON.stringify(job))}).catch(function(e){SivaPip.jobFailed('fetch error')})}go(u,0)}catch(e){SivaPip.jobFailed('js error')}})("
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v4, "','"
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v4, "')"
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v1
 
@@ -811,43 +836,104 @@
     return-void
 .end method
 
-.method public static startMediaDownload(Ljava/lang/String;)V
+.method public static jobFailed(Ljava/lang/String;)V
+    .locals 3
+
+    const/4 v0, 0x0
+
+    sput-boolean v0, Lapp/netmirror/nmv2/PipHelper;->sDownloading:Z
+
+    const-string v0, "SivaPiP"
+
+    const-string v1, "download job failed: "
+
+    invoke-virtual {v1, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sActivity:Landroid/app/Activity;
+
+    if-eqz v0, :done
+
+    new-instance v1, Lapp/netmirror/nmv2/PipHelper$4;
+
+    invoke-direct {v1}, Lapp/netmirror/nmv2/PipHelper$4;-><init>()V
+
+    invoke-virtual {v0, v1}, Landroid/app/Activity;->runOnUiThread(Ljava/lang/Runnable;)V
+
+    new-instance v1, Lapp/netmirror/nmv2/PipToast;
+
+    const-string v2, "Download failed"
+
+    invoke-direct {v1, v0, v2}, Lapp/netmirror/nmv2/PipToast;-><init>(Landroid/app/Activity;Ljava/lang/String;)V
+
+    invoke-virtual {v0, v1}, Landroid/app/Activity;->runOnUiThread(Ljava/lang/Runnable;)V
+
+    :done
+    return-void
+.end method
+
+.method public static startMediaDownload(Ljava/lang/String;)Ljava/lang/String;
     .locals 3
 
     sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sActivity:Landroid/app/Activity;
 
-    if-nez v0, :cond_0
+    if-nez v0, :have_act
 
-    return-void
+    const-string v0, "ERR:no_activity"
 
-    :cond_0
-    const-string v1, "SivaPiP"
+    return-object v0
 
-    const-string v2, "startMediaDownload job: "
-
-    invoke-virtual {v2, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v2
-
-    invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
-
+    :have_act
     invoke-static {v0}, Lcom/reactnativecommunity/webview/NMDownloadManager;->init(Landroid/content/Context;)V
 
     invoke-static {p0}, Lcom/reactnativecommunity/webview/NMDownloadManager;->startDownload(Ljava/lang/String;)Ljava/lang/String;
 
-    move-result-object v0
+    move-result-object v1
 
-    const-string v1, "SivaPiP"
+    const-string v0, "SivaPiP"
 
     const-string v2, "startMediaDownload -> "
 
-    invoke-virtual {v2, v0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+    invoke-virtual {v2, v1}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v2
 
-    invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+    invoke-static {v0, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    return-void
+    const-string v2, "ERR"
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v2
+
+    if-nez v2, :check_wait
+
+    invoke-static {v1}, Lapp/netmirror/nmv2/PipHelper;->jobFailed(Ljava/lang/String;)V
+
+    return-object v1
+
+    :check_wait
+    const-string v2, "WAIT"
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v2
+
+    if-nez v2, :ok
+
+    invoke-static {v1}, Lapp/netmirror/nmv2/PipHelper;->jobFailed(Ljava/lang/String;)V
+
+    return-object v1
+
+    :ok
+    const/4 v0, 0x0
+
+    sput-boolean v0, Lapp/netmirror/nmv2/PipHelper;->sDownloading:Z
+
+    return-object v1
 .end method
 
 .method public static setHasVideo(Z)V
