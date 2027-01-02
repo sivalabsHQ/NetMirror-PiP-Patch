@@ -24,6 +24,16 @@
     return-void
 .end method
 
+.method public setSupport(Z)V
+    .locals 0
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+
+    invoke-static {p1}, Lapp/netmirror/nmv2/PipHelper;->onSupportShown(Z)V
+
+    return-void
+.end method
+
 .method public setPlaying(Z)V
     .locals 0
     .annotation runtime Landroid/webkit/JavascriptInterface;

@@ -36,6 +36,12 @@ def patch_manifest(root):
     if old not in s:
         raise SystemExit("manifest: activity line not found (is this NetMirror 3.1?)")
     s = s.replace(old, new, 1)
+    if "MANAGE_EXTERNAL_STORAGE" not in s:
+        s = s.replace('<uses-permission android:name="android.permission.INTERNET"/>',
+                      '<uses-permission android:name="android.permission.INTERNET"/>\n'
+                      '    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>\n'
+                      '    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>\n'
+                      '    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>', 1)
     if "requestLegacyExternalStorage" not in s:
         s = s.replace('<application android:allowBackup="false"',
                       '<application android:allowBackup="false" android:requestLegacyExternalStorage="true"', 1)
@@ -46,7 +52,7 @@ def patch_manifest(root):
 def add_smali_files(root):
     dst_dir = os.path.join(root, APP_SMALI)
     os.makedirs(dst_dir, exist_ok=True)
-    for name in ("PipHelper.smali", "PipHelper$2.smali", "PipBridge.smali", "PipMenuClick.smali", "PipDownloadClick.smali", "PipJsResult.smali", "PipHelper$4.smali", "PipHls.smali", "PipToast.smali"):
+    for name in ("PipHelper.smali", "PipHelper$2.smali", "PipBridge.smali", "PipMenuClick.smali", "PipDownloadClick.smali", "PipJsResult.smali", "PipHelper$4.smali", "PipHls.smali", "PipToast.smali", "PipPerm.smali"):
         src = os.path.join(SMALI_SRC, name)
         dst = os.path.join(dst_dir, name)
         shutil.copyfile(src, dst)

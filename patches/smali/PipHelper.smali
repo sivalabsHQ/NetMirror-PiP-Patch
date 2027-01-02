@@ -516,6 +516,167 @@
     return-void
 .end method
 
+.method public static onSupportShown(Z)V
+    .locals 1
+
+    if-eqz p0, :done
+
+    invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->requestStoragePermission()V
+
+    :done
+    return-void
+.end method
+
+.method public static requestStoragePermission()V
+    .locals 2
+
+    sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sActivity:Landroid/app/Activity;
+
+    if-nez v0, :cond_0
+
+    return-void
+
+    :cond_0
+    new-instance v1, Lapp/netmirror/nmv2/PipPerm;
+
+    invoke-direct {v1}, Lapp/netmirror/nmv2/PipPerm;-><init>()V
+
+    invoke-virtual {v0, v1}, Landroid/app/Activity;->runOnUiThread(Ljava/lang/Runnable;)V
+
+    return-void
+.end method
+
+.method public static requestStoragePermissionNow()V
+    .locals 6
+
+    sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sActivity:Landroid/app/Activity;
+
+    if-nez v0, :have_act
+
+    return-void
+
+    :have_act
+    const-string v1, "nm_pip_prefs"
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v0, v1, v2}, Landroid/app/Activity;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    move-result-object v1
+
+    const-string v2, "asked_storage"
+
+    const/4 v3, 0x0
+
+    invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
+
+    move-result v2
+
+    if-eqz v2, :not_asked
+
+    return-void
+
+    :not_asked
+    invoke-interface {v1}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v1
+
+    const-string v2, "asked_storage"
+
+    const/4 v3, 0x1
+
+    invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v1
+
+    invoke-interface {v1}, Landroid/content/SharedPreferences$Editor;->apply()V
+
+    const-string v1, "SivaPiP"
+
+    const-string v2, "storage permission: asking user"
+
+    invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v2, 0x1e
+
+    if-ge v1, v2, :modern
+
+    const-string v1, "android.permission.WRITE_EXTERNAL_STORAGE"
+
+    invoke-virtual {v0, v1}, Landroid/app/Activity;->checkSelfPermission(Ljava/lang/String;)I
+
+    move-result v1
+
+    if-eqz v1, :done
+
+    const/4 v1, 0x1
+
+    new-array v2, v1, [Ljava/lang/String;
+
+    const/4 v3, 0x0
+
+    const-string v4, "android.permission.WRITE_EXTERNAL_STORAGE"
+
+    aput-object v4, v2, v3
+
+    const/16 v3, 0x1092
+
+    invoke-virtual {v0, v2, v3}, Landroid/app/Activity;->requestPermissions([Ljava/lang/String;I)V
+
+    goto :done
+
+    :modern
+    invoke-static {}, Landroid/os/Environment;->isExternalStorageManager()Z
+
+    move-result v1
+
+    if-nez v1, :done
+
+    :try_start
+    new-instance v1, Landroid/content/Intent;
+
+    const-string v2, "android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION"
+
+    invoke-direct {v1, v2}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v0}, Landroid/app/Activity;->getPackageName()Ljava/lang/String;
+
+    move-result-object v2
+
+    const-string v3, "package:"
+
+    invoke-virtual {v3, v2}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v2}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Landroid/content/Intent;->setData(Landroid/net/Uri;)Landroid/content/Intent;
+
+    invoke-virtual {v0, v1}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+
+    :try_end
+    .catch Ljava/lang/Throwable; {:try_start .. :try_end} :catch_perm
+
+    goto :done
+
+    :catch_perm
+    move-exception v1
+
+    const-string v2, "SivaPiP"
+
+    const-string v3, "storage settings intent failed"
+
+    invoke-static {v2, v3}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    :done
+    return-void
+.end method
+
 .method public static setHasVideo(Z)V
     .locals 2
 
