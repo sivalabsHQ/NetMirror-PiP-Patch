@@ -141,6 +141,19 @@
 .method public static enterPip(Landroid/app/Activity;)V
     .locals 4
 
+    sget-boolean v0, Lapp/netmirror/nmv2/PipHelper;->sHasVideo:Z
+
+    if-nez v0, :has_video
+
+    const-string v0, "SivaPiP"
+
+    const-string v1, "enterPip skipped: no video playing"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+
+    :has_video
     const-string v0, "SivaPiP"
 
     const-string v1, "enterPip called"
