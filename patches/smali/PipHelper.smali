@@ -679,7 +679,7 @@
 .end method
 
 .method public static onDownloadClick()V
-    .locals 3
+    .locals 4
 
     const-string v0, "SivaPiP"
 
