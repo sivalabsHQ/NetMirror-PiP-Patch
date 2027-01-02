@@ -49,6 +49,20 @@ def patch_manifest(root):
     print("manifest: patched (supportsPictureInPicture + smallestScreenSize + requestLegacyExternalStorage)")
 
 
+WEBVIEW_SMALI = os.path.join("smali", "com", "reactnativecommunity", "webview")
+
+NM_FILES = [
+    "NMDownloadManager.smali", "NMDownloadManager$1.smali", "NMDownloadManager$2.smali",
+    "NMDownloadManager$3.smali", "NMDownloadManager$3$1.smali", "NMDownloadManager$4.smali",
+    "NMDownloadManager$5.smali", "NMDownloadManager$6.smali", "NMDownloadManager$7.smali",
+    "NMDownloadManager$8.smali", "NMDownloadManager$9.smali", "NMDownloadManager$10.smali",
+    "NMDownloadManager$11.smali", "NMDownloadManager$12.smali", "NMDownloadManager$12$1.smali",
+    "NMDownloadManager$12$2.smali", "NMDownloadManager$13.smali", "NMDownloadManager$14.smali",
+    "NMDownloadManager$JobControl.smali", "NMDownloadManager$SegTask.smali",
+    "NMDisplayController.smali", "NMSettingsWidgets.smali",
+]
+
+
 def add_smali_files(root):
     dst_dir = os.path.join(root, APP_SMALI)
     os.makedirs(dst_dir, exist_ok=True)
@@ -57,6 +71,13 @@ def add_smali_files(root):
         dst = os.path.join(dst_dir, name)
         shutil.copyfile(src, dst)
         print("added:", os.path.join(APP_SMALI, name))
+    wv_dir = os.path.join(root, WEBVIEW_SMALI)
+    os.makedirs(wv_dir, exist_ok=True)
+    for name in NM_FILES:
+        src = os.path.join(SMALI_SRC, name)
+        dst = os.path.join(wv_dir, name)
+        shutil.copyfile(src, dst)
+        print("added:", os.path.join(WEBVIEW_SMALI, name))
 
 
 def patch_main_activity(root):

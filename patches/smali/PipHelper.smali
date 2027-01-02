@@ -768,6 +768,88 @@
     return-void
 .end method
 
+.method public static startHlsJob(Ljava/lang/String;)V
+    .locals 4
+
+    sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sWebView:Landroid/webkit/WebView;
+
+    if-nez v0, :cond_0
+
+    return-void
+
+    :cond_0
+    const-string v1, "UTF-8"
+
+    invoke-static {p0, v1}, Ljava/net/URLEncoder;->encode(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "(function(u){try{u=decodeURIComponent(u);function go(url,d){fetch(url).then(function(r){return r.text()}).then(function(t){var L=t.split(/\r?\n/);var segs=[];var durs=[];var ku='';var ki='';var vv='';for(var i=0;i<L.length;i++){var x=L[i].trim();if(!x)continue;if(x.indexOf('#EXT-X-KEY')===0){var m=x.match(/URI=\"([^\"]+)\"/);if(m){try{ku=new URL(m[1],url).href}catch(e){}}var v=x.match(/IV=0x([0-9A-Fa-f]+)/);if(v){ki=v[1]}}else if(x.indexOf('#EXTINF:')===0){durs.push(parseFloat(x.substring(8)))}else if(x.charAt(0)!=='#'){if(!vv&&x.indexOf('.m3u8')>=0&&d<2){vv=x}else{try{segs.push(new URL(x,url).href)}catch(e){}}}}if(segs.length===0&&vv){go(new URL(vv,url).href,d+1);return}var job={id:'nm_'+Date.now(),title:'NetMirror',videoSegUrls:segs,videoDurations:durs,videoKeyUrl:ku,videoKeyIv:ki,videoKeyMethod:ku?'AES-128':''};SivaPip.startMediaDownload(JSON.stringify(job))}).catch(function(e){})}go(u,0)}catch(e){}})("
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v1, "')"
+
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    new-instance v2, Lapp/netmirror/nmv2/PipJsLog;
+
+    invoke-direct {v2}, Lapp/netmirror/nmv2/PipJsLog;-><init>()V
+
+    invoke-virtual {v0, v1, v2}, Landroid/webkit/WebView;->evaluateJavascript(Ljava/lang/String;Landroid/webkit/ValueCallback;)V
+
+    return-void
+.end method
+
+.method public static startMediaDownload(Ljava/lang/String;)V
+    .locals 3
+
+    sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sActivity:Landroid/app/Activity;
+
+    if-nez v0, :cond_0
+
+    return-void
+
+    :cond_0
+    const-string v1, "SivaPiP"
+
+    const-string v2, "startMediaDownload job: "
+
+    invoke-virtual {v2, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    invoke-static {v0}, Lcom/reactnativecommunity/webview/NMDownloadManager;->init(Landroid/content/Context;)V
+
+    invoke-static {p0}, Lcom/reactnativecommunity/webview/NMDownloadManager;->startDownload(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "SivaPiP"
+
+    const-string v2, "startMediaDownload -> "
+
+    invoke-virtual {v2, v0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+.end method
+
 .method public static setHasVideo(Z)V
     .locals 2
 
