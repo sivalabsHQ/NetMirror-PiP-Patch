@@ -8,6 +8,10 @@
 
 .field public static sLoader:Landroid/view/View;
 
+.field public static sPendingDownload:Z
+
+.field public static sRetryCount:I
+
 .field public static sHasVideo:Z
 
 .field public static sPlaying:Z
@@ -281,21 +285,9 @@
 
     invoke-static {v1, v2, v4, v5, v3}, Lapp/netmirror/nmv2/PipHelper;->addMenuButton(Landroid/view/ViewGroup;Ljava/lang/String;IILandroid/view/View$OnClickListener;)V
 
-    const-string v2, "Download"
-
-    new-instance v3, Lapp/netmirror/nmv2/PipDownloadClick;
-
-    invoke-direct {v3, p0}, Lapp/netmirror/nmv2/PipDownloadClick;-><init>(Landroid/app/Dialog;)V
-
-    const/16 v4, 0xc4
-
-    const/16 v5, 0x28
-
-    invoke-static {v1, v2, v4, v5, v3}, Lapp/netmirror/nmv2/PipHelper;->addMenuButton(Landroid/view/ViewGroup;Ljava/lang/String;IILandroid/view/View$OnClickListener;)V
-
     const-string v0, "SivaPiP"
 
-    const-string v1, "onModalShow: PiP + Download buttons added to gear menu"
+    const-string v1, "onModalShow: PiP button added to gear menu"
 
     invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
@@ -677,6 +669,80 @@
     return-void
 .end method
 
+.method public static onDownloadClick()V
+    .locals 3
+
+    const-string v0, "SivaPiP"
+
+    const-string v1, "page Download button clicked -> open player and download"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    const/4 v0, 0x1
+
+    sput-boolean v0, Lapp/netmirror/nmv2/PipHelper;->sPendingDownload:Z
+
+    sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sWebView:Landroid/webkit/WebView;
+
+    if-nez v0, :cond_0
+
+    return-void
+
+    :cond_0
+    const-string v1, "(function(){try{var els=document.querySelectorAll('button,a,div,span,li');for(var i=0;i<els.length;i++){var e=els[i];var t=((e.innerText||e.textContent||'')+'').trim().toLowerCase();if(t==='play'||t.indexOf('play')===0&&t.length<12){e.click();return 'play'}}return 'noplay'}catch(err){return 'err'}})()"
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v0, v1, v2}, Landroid/webkit/WebView;->evaluateJavascript(Ljava/lang/String;Landroid/webkit/ValueCallback;)V
+
+    return-void
+.end method
+
+.method public static retryDownload()V
+    .locals 4
+
+    sget v0, Lapp/netmirror/nmv2/PipHelper;->sRetryCount:I
+
+    const/4 v1, 0x5
+
+    if-ge v0, v1, :give_up
+
+    add-int/lit8 v0, v0, 0x1
+
+    sput v0, Lapp/netmirror/nmv2/PipHelper;->sRetryCount:I
+
+    sget-object v0, Lapp/netmirror/nmv2/PipHelper;->sWebView:Landroid/webkit/WebView;
+
+    if-eqz v0, :give_up
+
+    new-instance v1, Lapp/netmirror/nmv2/PipHelper$5;
+
+    invoke-direct {v1}, Lapp/netmirror/nmv2/PipHelper$5;-><init>()V
+
+    const-wide/16 v2, 0x7d0
+
+    invoke-virtual {v0, v1, v2, v3}, Landroid/webkit/WebView;->postDelayed(Ljava/lang/Runnable;J)Z
+
+    const-string v0, "SivaPiP"
+
+    const-string v1, "download: link not ready, retrying"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+
+    :give_up
+    invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->hideLoader()V
+
+    const-string v0, "SivaPiP"
+
+    const-string v1, "download: link not found"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+.end method
+
 .method public static setHasVideo(Z)V
     .locals 2
 
@@ -703,6 +769,31 @@
     :goto_0
     invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
+    if-eqz p0, :done_hv
+
+    sget-boolean v0, Lapp/netmirror/nmv2/PipHelper;->sPendingDownload:Z
+
+    if-eqz v0, :done_hv
+
+    const/4 v0, 0x0
+
+    sput-boolean v0, Lapp/netmirror/nmv2/PipHelper;->sPendingDownload:Z
+
+    const/4 v0, 0x0
+
+    sput v0, Lapp/netmirror/nmv2/PipHelper;->sRetryCount:I
+
+    new-instance v0, Lapp/netmirror/nmv2/PipHelper$5;
+
+    invoke-direct {v0}, Lapp/netmirror/nmv2/PipHelper$5;-><init>()V
+
+    sget-object v1, Lapp/netmirror/nmv2/PipHelper;->sActivity:Landroid/app/Activity;
+
+    if-eqz v1, :done_hv
+
+    invoke-virtual {v1, v0}, Landroid/app/Activity;->runOnUiThread(Ljava/lang/Runnable;)V
+
+    :done_hv
     return-void
 .end method
 

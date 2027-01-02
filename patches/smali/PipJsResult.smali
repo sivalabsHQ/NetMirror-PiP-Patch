@@ -20,7 +20,7 @@
 
     if-nez p1, :got_string
 
-    invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->clickPageDownload()V
+    invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->retryDownload()V
 
     return-void
 
@@ -29,7 +29,7 @@
 
     if-eqz v0, :is_string
 
-    invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->clickPageDownload()V
+    invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->retryDownload()V
 
     return-void
 
@@ -99,6 +99,10 @@
 
     invoke-static {v0, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
+    const/4 v0, 0x0
+
+    sput v0, Lapp/netmirror/nmv2/PipHelper;->sRetryCount:I
+
     invoke-static {v1}, Lapp/netmirror/nmv2/PipHls;->start(Ljava/lang/String;)V
 
     return-void
@@ -165,17 +169,21 @@
 
     if-nez v2, :call_dl
 
-    invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->clickPageDownload()V
+    invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->retryDownload()V
 
     return-void
 
     :call_dl
+    const/4 v0, 0x0
+
+    sput v0, Lapp/netmirror/nmv2/PipHelper;->sRetryCount:I
+
     invoke-static {v1}, Lapp/netmirror/nmv2/PipHelper;->startDownload(Ljava/lang/String;)V
 
     return-void
 
     :cond_notfound
-    invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->clickPageDownload()V
+    invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->retryDownload()V
 
     return-void
 .end method

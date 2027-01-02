@@ -24,6 +24,16 @@
     return-void
 .end method
 
+.method public downloadClick()V
+    .locals 0
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+
+    invoke-static {}, Lapp/netmirror/nmv2/PipHelper;->onDownloadClick()V
+
+    return-void
+.end method
+
 .method public setSupport(Z)V
     .locals 0
     .annotation runtime Landroid/webkit/JavascriptInterface;
