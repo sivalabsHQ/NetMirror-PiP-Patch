@@ -81,7 +81,8 @@ Everything below is already in the shipped APK (release `v1.3-pip`):
 | 4 | RN modal hook -> `PipHelper.onModalShow(dialog)` (PiP button in the gear menu) | `com/facebook/react/views/modal/c.smali` |
 | 5 | PiP only while a video is playing: JS sets hasVideo only for `!paused && !ended && readyState > 2`, and `enterPip` returns early when `sHasVideo` is false (so Home on the home/details page does NOT enter PiP) | `PipHelper$2.smali`, `PipHelper.smali` |
 | 6 | 1080p HD enabled: injected JS sets cookie `hd=on` and POSTs `hd=hd` to `/mobile/setting.php` once | `PipHelper$2.smali` |
-| 7 | `react-native-system-setting` NPE fix: `volumeBR` created before `addLifecycleEventListener`, null guards in register/unregister | `SystemSetting.smali` |
+| 7 | Default audio language: injected JS clicks the **Tamil** chip on the details page, else **English**, else leaves the site default | `PipHelper$2.smali` (`pickLang`) |
+| 8 | `react-native-system-setting` NPE fix: `volumeBR` created before `addLifecycleEventListener`, null guards in register/unregister | `SystemSetting.smali` |
 
 Tried and removed (do not re-add unless asked): download button, HLS downloader
 (`PipHls`), the ported `NMDownloadManager`, storage permission prompts, the
