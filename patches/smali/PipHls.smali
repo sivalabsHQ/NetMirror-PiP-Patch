@@ -577,6 +577,10 @@
     invoke-static {v1}, Lapp/netmirror/nmv2/PipHls;->toast(Ljava/lang/String;)V
 
     :end
+    const/4 v0, 0x0
+
+    sput-boolean v0, Lapp/netmirror/nmv2/PipHelper;->sDownloading:Z
+
     sget-object v1, Lapp/netmirror/nmv2/PipHelper;->sActivity:Landroid/app/Activity;
 
     if-eqz v1, :skip_hide

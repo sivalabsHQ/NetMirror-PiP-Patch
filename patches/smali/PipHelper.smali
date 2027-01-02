@@ -8,6 +8,8 @@
 
 .field public static sLoader:Landroid/view/View;
 
+.field public static sDownloading:Z
+
 .field public static sPendingDownload:Z
 
 .field public static sRetryCount:I
@@ -435,6 +437,13 @@
     return-void
 
     :cond_0
+    sget-boolean v1, Lapp/netmirror/nmv2/PipHelper;->sDownloading:Z
+
+    if-eqz v1, :not_downloading
+
+    return-void
+
+    :not_downloading
     const-string v1, "SivaPiP"
 
     const-string v2, "requestDownload: reading video currentSrc"
@@ -678,6 +687,12 @@
 
     invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
+    const/4 v0, 0x0
+
+    sput-boolean v0, Lapp/netmirror/nmv2/PipHelper;->sDownloading:Z
+
+    sput v0, Lapp/netmirror/nmv2/PipHelper;->sRetryCount:I
+
     const/4 v0, 0x1
 
     sput-boolean v0, Lapp/netmirror/nmv2/PipHelper;->sPendingDownload:Z
@@ -689,11 +704,21 @@
     return-void
 
     :cond_0
-    const-string v1, "(function(){try{var els=document.querySelectorAll('button,a,div,span,li');for(var i=0;i<els.length;i++){var e=els[i];var t=((e.innerText||e.textContent||'')+'').trim().toLowerCase();if(t==='play'||t.indexOf('play')===0&&t.length<12){e.click();return 'play'}}return 'noplay'}catch(err){return 'err'}})()"
+    const-string v1, "(function(){try{var els=document.querySelectorAll('button,a,div,span,li');for(var i=0;i<els.length;i++){var e=els[i];var t=((e.innerText||e.textContent||'')+'').trim().toLowerCase();if(t.length>0&&t.length<16&&t.indexOf('play')>=0){e.click();return 'play'}}return 'noplay'}catch(err){return 'err'}})()"
 
-    const/4 v2, 0x0
+    new-instance v2, Lapp/netmirror/nmv2/PipJsLog;
+
+    invoke-direct {v2}, Lapp/netmirror/nmv2/PipJsLog;-><init>()V
 
     invoke-virtual {v0, v1, v2}, Landroid/webkit/WebView;->evaluateJavascript(Ljava/lang/String;Landroid/webkit/ValueCallback;)V
+
+    new-instance v1, Lapp/netmirror/nmv2/PipHelper$5;
+
+    invoke-direct {v1}, Lapp/netmirror/nmv2/PipHelper$5;-><init>()V
+
+    const-wide/16 v2, 0xbb8
+
+    invoke-virtual {v0, v1, v2, v3}, Landroid/webkit/WebView;->postDelayed(Ljava/lang/Runnable;J)Z
 
     return-void
 .end method
@@ -703,7 +728,7 @@
 
     sget v0, Lapp/netmirror/nmv2/PipHelper;->sRetryCount:I
 
-    const/4 v1, 0x5
+    const/16 v1, 0xf
 
     if-ge v0, v1, :give_up
 

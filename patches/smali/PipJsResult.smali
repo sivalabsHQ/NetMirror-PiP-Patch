@@ -103,6 +103,10 @@
 
     sput v0, Lapp/netmirror/nmv2/PipHelper;->sRetryCount:I
 
+    const/4 v0, 0x1
+
+    sput-boolean v0, Lapp/netmirror/nmv2/PipHelper;->sDownloading:Z
+
     invoke-static {v1}, Lapp/netmirror/nmv2/PipHls;->start(Ljava/lang/String;)V
 
     return-void
@@ -177,6 +181,10 @@
     const/4 v0, 0x0
 
     sput v0, Lapp/netmirror/nmv2/PipHelper;->sRetryCount:I
+
+    const/4 v0, 0x1
+
+    sput-boolean v0, Lapp/netmirror/nmv2/PipHelper;->sDownloading:Z
 
     invoke-static {v1}, Lapp/netmirror/nmv2/PipHelper;->startDownload(Ljava/lang/String;)V
 
