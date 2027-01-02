@@ -29,7 +29,7 @@
     .annotation runtime Landroid/webkit/JavascriptInterface;
     .end annotation
 
-    invoke-static {p0}, Lapp/netmirror/nmv2/PipHelper;->startMediaDownload(Ljava/lang/String;)V
+    invoke-static {p1}, Lapp/netmirror/nmv2/PipHelper;->startMediaDownload(Ljava/lang/String;)V
 
     return-void
 .end method
